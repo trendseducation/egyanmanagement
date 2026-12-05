@@ -1427,13 +1427,13 @@ function renderTable(filter = '') {
     const tbody = document.getElementById('tableBody');
     const searchLower = filter.toLowerCase().trim();
 
-    let filtered = allIncome;
+    let filtered = allExpenses;
     if (searchLower) {
-        filtered = allIncome.filter(item => {
-            const incomeName = String(item['Income Name'] || '').toLowerCase();
+        filtered = allExpenses.filter(item => {
+            const expensesName = String(item['Expenses Name'] || '').toLowerCase();
             const partyName = String(item['Party Name'] || '').toLowerCase();
             const mobile = String(item['Mobile No'] || '').toLowerCase();
-            return incomeName.indexOf(searchLower) !== -1 ||
+            return expensesName.indexOf(searchLower) !== -1 ||
                    partyName.indexOf(searchLower) !== -1 ||
                    mobile.indexOf(searchLower) !== -1;
         });
@@ -1444,16 +1444,16 @@ function renderTable(filter = '') {
             <tr><td colspan="4">
                 <div class="empty-state">
                     <i class="fas fa-money-bill-wave"></i>
-                    <p>${searchLower ? 'No matching records found' : 'No income records yet'}</p>
-                    <p class="sub-text">${searchLower ? 'Try a different search' : 'Click "Add Income" to create one'}</p>
+                    <p>${searchLower ? 'No matching records found' : 'No expenses records yet'}</p>
+                    <p class="sub-text">${searchLower ? 'Try a different search' : 'Click "Add Expenses" to create one'}</p>
                 </div>
             </td></tr>`;
         return;
     }
 
     /* ✅ NEWEST-FIRST:
-       Sort a COPY of the filtered array so `allIncome` (memory order) is
-       never mutated. `data-index` still resolves via allIncome.indexOf(item),
+       Sort a COPY of the filtered array so `allExpenses` (memory order) is
+       never mutated. `data-index` still resolves via allExpenses.indexOf(item),
        so view/edit/delete always target the correct sheet row.
 
        Sort key: Sr. No descending → fallback _rowIndex descending.
@@ -1470,15 +1470,15 @@ function renderTable(filter = '') {
     for (let i = 0; i < sorted.length; i++) {
         const item = sorted[i];
         const srNo = item['Sr. No'] || (i + 1);
-        const incomeName = item['Income Name'] || '—';
+        const expensesName = item['Expenses Name'] || '—';
         const amount = parseFloat(item['Amount'] || 0) || 0;
         // Look up ORIGINAL index so edit/delete still target the right sheet row
-        const actualIndex = allIncome.indexOf(item);
+        const actualIndex = allExpenses.indexOf(item);
 
         rows[i] =
             `<tr>` +
             `<td class="sr-col">${escapeHtml(srNo)}</td>` +
-            `<td>${escapeHtml(incomeName)}</td>` +
+            `<td>${escapeHtml(expensesName)}</td>` +
             `<td class="amount-col">₹${INR_FORMATTER.format(amount)}</td>` +
             `<td class="action-col">` +
                 `<button class="view-action-btn" data-srno="${escapeHtml(srNo)}" data-index="${actualIndex}">` +
