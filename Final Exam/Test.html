@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0" />
+<meta name="theme-color" content="#4f46e5" />
+<title>Test — E-Gyan Skill Development</title>
+
+<!-- ===================== THEME (before paint, follows index.html) ===================== -->
+<script>
+  (function () {
+    const saved = localStorage.getItem('egyan_theme') || 'system';
+    const dark = saved === 'dark' ||
+      (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme-pref', saved);
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* ===================== TOKENS ===================== */
+:root{
+  --brand:#4f46e5; --brand-2:#7c3aed; --brand-soft:#eef2ff;
+  --bg:#f5f6fa; --surface:#ffffff; --surface-2:#f8f9fc;
+  --text:#111827; --muted:#6b7280; --border:#e5e7eb;
+  --shadow:0 8px 30px rgba(17,24,39,.08);
+  --shadow-lg:0 18px 50px rgba(17,24,39,.14);
+  --ok:#16a34a; --ok-soft:rgba(22,163,74,.12);
+  --err:#dc2626; --err-soft:rgba(220,38,38,.12);
+  --warn:#d97706; --warn-soft:rgba(217,119,6,.12);
+  --radius:16px; --t:.28s cubic-bezier(.4,0,.2,1);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+[data-theme="dark"]{
+  --brand:#818cf8; --brand-2:#a78bfa; --brand-soft:#1e1b4b;
+  --bg:#0b0d12; --surface:#141821; --surface-2:#1b2130;
+  --text:#e5e7eb; --muted:#9ca3af; --border:#2a3142;
+  --shadow:0 8px 30px rgba(0,0,0,.5);
+  --shadow-lg:0 18px 50px rgba(0,0,0,.65);
+  --ok:#4ade80; --ok-soft:rgba(74,222,128,.14);
+  --err:#f87171; --err-soft:rgba(248,113,113,.14);
+  --warn:#fbbf24; --warn-soft:rgba(251,191,36,.14);
+}
+
+/* ===================== RESET ===================== */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Inter',system-ui,-apple-system,Roboto,'Segoe UI',sans-serif;
+  background:var(--bg); color:var(--text);
+  transition:background var(--t),color var(--t);
+  overflow-x:hidden; font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--brand);color:#fff}
+
+/* ===================== HIDE SCROLLBARS (scroll still works) ===================== */
+html, body,
+.page, .question-card, .dots, .modal, .modal__body,
+.toast-host, .shield, .topbar {
+  scrollbar-width: none;          /* Firefox */
+  -ms-overflow-style: none;       /* IE/Edge */
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar,
+.page::-webkit-scrollbar, .question-card::-webkit-scrollbar,
+.dots::-webkit-scrollbar, .modal::-webkit-scrollbar,
+.modal__body::-webkit-scrollbar, .toast-host::-webkit-scrollbar,
+.shield::-webkit-scrollbar, .topbar::-webkit-scrollbar {
+  display: none;                  /* Chrome/Safari */
+  width: 0; height: 0;
+}
+
+/* ===================== TOPBAR ===================== */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;padding-top:calc(12px + var(--safe-top));
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+.back-btn{
+  width:42px;height:42px;border-radius:11px;
+  display:grid;place-items:center;background:var(--surface-2);
+  transition:background var(--t),transform .15s;flex:0 0 auto;
+}
+.back-btn:hover{background:var(--brand-soft)}
+.back-btn:active{transform:scale(.95)}
+.back-btn svg{width:21px;height:21px;stroke:var(--text);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.topbar__title{font-size:15.5px;font-weight:800;flex:1;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__logo{
+  width:38px;height:38px;border-radius:11px;object-fit:cover;
+  border:1px solid var(--border);background:var(--brand-soft);flex:0 0 auto;
+}
+
+/* ===================== PAGE SHELL ===================== */
+.page{max-width:960px;margin:0 auto;padding:24px 18px 60px;animation:fadeUp .45s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--err-soft)}50%{box-shadow:0 0 0 8px transparent}}
+
+/* ===================== LOADER / GATE ===================== */
+.loader-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:70px 0;color:var(--muted);font-size:13.5px;font-weight:600}
+.loader{width:40px;height:40px;border-radius:50%;border:3.5px solid var(--border);border-top-color:var(--brand);animation:spin .8s linear infinite}
+
+.gate{min-height:calc(100vh - 70px);display:flex;align-items:center;justify-content:center;padding:26px}
+.gate__card{max-width:420px;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:30px 26px;box-shadow:var(--shadow-lg);text-align:center;animation:fadeUp .4s ease}
+.gate__icon{width:70px;height:70px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+.gate__icon svg{width:32px;height:32px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gate__card h1{font-size:20px;font-weight:800;margin-bottom:8px}
+.gate__card p{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:22px}
+.gate__btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  box-shadow:0 12px 28px rgba(79,70,229,.4);
+  transition:transform .15s,box-shadow var(--t);
+}
+.gate__btn:hover{transform:translateY(-2px)}
+.gate__btn:active{transform:scale(.98)}
+.gate__btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===================== LANDING ===================== */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  color:#fff;border-radius:22px;padding:26px 24px;
+  box-shadow:0 18px 44px rgba(79,70,229,.38);margin-bottom:20px;
+}
+.hero::before{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero::after{content:"";position:absolute;right:30px;bottom:-90px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero__row{position:relative;display:flex;align-items:center;gap:16px;z-index:1}
+.hero__avatar{
+  width:64px;height:64px;border-radius:50%;flex:0 0 auto;
+  background:rgba(255,255,255,.22);display:grid;place-items:center;
+  font-size:25px;font-weight:900;border:2px solid rgba(255,255,255,.4);
+  box-shadow:0 8px 22px rgba(0,0,0,.18);
+}
+.hero__meta{min-width:0;flex:1}
+.hero__name{font-size:21px;font-weight:900;letter-spacing:-.4px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero__email{
+  font-size:12.5px;opacity:.92;margin-top:5px;font-weight:600;
+  display:inline-flex;align-items:center;gap:7px;max-width:100%;
+}
+.hero__email svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.hero__email span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.section-title{
+  display:flex;align-items:center;gap:10px;margin:6px 4px 14px;
+  font-size:13px;font-weight:900;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.8px;
+}
+.section-title__count{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:22px;height:22px;padding:0 7px;border-radius:99px;
+  background:var(--brand-soft);color:var(--brand);font-size:11.5px;font-weight:900;
+}
+.course-list{display:flex;flex-direction:column;gap:14px;margin-bottom:20px}
+.course-card{
+  position:relative;overflow:hidden;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);
+  transition:transform .18s,box-shadow var(--t),border-color var(--t);
+}
+.course-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.course-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--brand),var(--brand-2));
+}
+.course-card.done{border-color:rgba(22,163,74,.45)}
+.course-card.done::before{background:linear-gradient(180deg,var(--ok),#14b8a6)}
+.course-card__head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.course-card__label{font-size:10.5px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px}
+.course-card__title{font-size:18px;font-weight:900;letter-spacing:-.3px;line-height:1.25}
+.course-card__meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 11px;border-radius:99px;
+  background:var(--surface-2);border:1px solid var(--border);
+  font-size:12px;font-weight:700;color:var(--muted);
+}
+.chip svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip.ok{background:var(--ok-soft);border-color:rgba(22,163,74,.35);color:var(--ok)}
+
+.btn-start{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;padding:13px 18px;border-radius:12px;
+  font-size:14.5px;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--ok),#14b8a6);
+  box-shadow:0 12px 26px rgba(22,163,74,.35);
+  transition:transform .15s,box-shadow var(--t),opacity var(--t);
+}
+.btn-start:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 16px 32px rgba(22,163,74,.45)}
+.btn-start:active:not(:disabled){transform:scale(.98)}
+.btn-start:disabled{
+  background:var(--surface-2);color:var(--muted);
+  box-shadow:none;cursor:not-allowed;border:1.5px solid var(--border);
+}
+.btn-start svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* submitted badge */
+.badge-done{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 11px;border-radius:99px;
+  background:var(--ok-soft);color:var(--ok);
+  border:1px solid rgba(22,163,74,.35);
+  font-size:11px;font-weight:900;letter-spacing:.3px;text-transform:uppercase;
+  flex:0 0 auto;
+}
+.badge-done svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* instructions */
+.instructions{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);
+}
+.instructions__head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.instructions__head svg{width:20px;height:20px;stroke:var(--brand);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.instructions__title{font-size:13px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:var(--brand)}
+.instr-list{display:grid;gap:11px;list-style:none}
+.instr-list li{
+  display:flex;align-items:flex-start;gap:11px;
+  font-size:13.5px;font-weight:600;line-height:1.55;color:var(--text);
+}
+.instr-list li::before{
+  content:"";width:20px;height:20px;min-width:20px;border-radius:50%;
+  background:var(--brand-soft);color:var(--brand);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:900;margin-top:1px;flex:0 0 auto;
+}
+.instr-list li:nth-child(1)::before{content:"1"}
+.instr-list li:nth-child(2)::before{content:"2"}
+.instr-list li:nth-child(3)::before{content:"3"}
+.instr-list li:nth-child(4)::before{content:"4"}
+.instr-list li:nth-child(5)::before{content:"5"}
+.instr-list li:nth-child(6)::before{content:"6"}
+.instr-list li:nth-child(7)::before{content:"7"}
+
+/* ===================== TEST VIEW ===================== */
+.test-header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px 18px;
+  box-shadow:var(--shadow);margin-bottom:14px;
+  position:sticky;top:calc(60px + var(--safe-top));z-index:30;
+}
+.test-header__info{min-width:0;flex:1}
+.test-header__name{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.test-header__topic{
+  font-size:12px;color:var(--muted);font-weight:600;margin-top:2px;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.test-header__topic svg{width:13px;height:13px;stroke:var(--brand);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.timer{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--surface-2);border:2px solid var(--border);
+  border-radius:99px;padding:8px 14px;
+  font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;
+  flex:0 0 auto;transition:border-color var(--t),background var(--t);
+}
+.timer svg{width:16px;height:16px;stroke:var(--brand);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.timer.warn{border-color:var(--warn);background:var(--warn-soft)}
+.timer.warn svg{stroke:var(--warn)}
+.timer.danger{border-color:var(--err);background:var(--err-soft);animation:pulse 1.4s infinite}
+.timer.danger svg{stroke:var(--err)}
+
+.progress{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.progress__bar{
+  height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));
+  border-radius:99px;width:0%;transition:width .35s cubic-bezier(.2,.9,.3,1.1);
+  box-shadow:0 0 10px rgba(79,70,229,.5);
+}
+
+.question-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.question-card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--brand),var(--brand-2));
+}
+.q-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.q-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--brand-soft);color:var(--brand);
+  padding:5px 12px;border-radius:99px;font-size:12px;font-weight:800;
+}
+.q-counter{font-size:12px;font-weight:700;color:var(--muted)}
+.q-text{font-size:17px;font-weight:700;line-height:1.55;margin-bottom:20px;letter-spacing:-.1px;word-break:break-word}
+.options{display:flex;flex-direction:column;gap:10px}
+.option{
+  display:flex;align-items:center;gap:13px;
+  background:var(--surface-2);border:2px solid var(--border);
+  border-radius:13px;padding:13px 15px;
+  font-size:14.5px;font-weight:600;color:var(--text);
+  text-align:left;width:100%;cursor:pointer;
+  transition:transform .18s,border-color var(--t),background var(--t),box-shadow var(--t);
+  position:relative;overflow:hidden;
+}
+.option:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(79,70,229,.5)}
+.option.selected{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+.option__letter{
+  width:34px;height:34px;min-width:34px;border-radius:9px;
+  background:var(--surface);border:2px solid var(--border);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:13px;color:var(--muted);
+  transition:background var(--t),color var(--t),border-color var(--t),transform var(--t);
+}
+.option:hover .option__letter{border-color:var(--brand);color:var(--brand)}
+.option.selected .option__letter{background:var(--brand);border-color:var(--brand);color:#fff;transform:scale(1.05)}
+.option__text{flex:1;min-width:0;word-break:break-word}
+
+.nav-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:11px 20px;border-radius:99px;
+  font-size:13.5px;font-weight:700;
+  border:2px solid var(--border);background:var(--surface);color:var(--text);
+  transition:transform .18s,background var(--t),border-color var(--t),color var(--t),box-shadow var(--t);
+}
+.btn:hover:not(:disabled){border-color:var(--brand);color:var(--brand);transform:translateY(-2px)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn.primary{
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  border-color:transparent;color:#fff;
+  box-shadow:0 10px 24px rgba(79,70,229,.35);
+}
+.btn.primary:hover:not(:disabled){color:#fff;transform:translateY(-2px);box-shadow:0 14px 30px rgba(79,70,229,.5)}
+.btn.submit{
+  background:linear-gradient(135deg,var(--ok),#14b8a6);
+  border-color:transparent;color:#fff;
+  box-shadow:0 10px 24px rgba(22,163,74,.35);
+}
+.btn.submit:hover:not(:disabled){color:#fff;transform:translateY(-2px)}
+
+.dots{
+  display:flex;flex-wrap:wrap;gap:6px;justify-content:center;
+  margin-top:16px;padding:12px;background:var(--surface-2);
+  border-radius:13px;max-height:120px;overflow-y:auto;
+}
+.dot{
+  width:32px;height:32px;border-radius:8px;
+  background:var(--surface);border:2px solid var(--border);
+  font-size:12px;font-weight:800;color:var(--muted);
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:transform .15s,background var(--t),border-color var(--t),color var(--t);
+}
+.dot:hover{transform:translateY(-2px);border-color:var(--brand)}
+.dot.active{background:var(--brand);border-color:var(--brand);color:#fff;transform:scale(1.08)}
+.dot.answered{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.dot.active.answered{background:var(--ok);border-color:var(--ok);color:#fff}
+
+/* ===================== MODALS ===================== */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,.6);backdrop-filter:blur(4px);
+  z-index:1000;display:none;align-items:center;justify-content:center;padding:18px;
+  opacity:0;transition:opacity var(--t);
+}
+.modal-overlay.show{display:flex;opacity:1}
+.modal{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;max-width:460px;width:100%;
+  box-shadow:0 40px 80px -20px rgba(0,0,0,.55);
+  animation:popIn .32s cubic-bezier(.34,1.56,.64,1);
+  overflow:hidden;
+}
+.modal__head{
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  padding:16px 20px;color:#fff;display:flex;align-items:center;gap:10px;
+}
+.modal__head.warn{background:linear-gradient(135deg,var(--warn),#f97316)}
+.modal__head.ok{background:linear-gradient(135deg,var(--ok),#14b8a6)}
+.modal__head svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.modal__title{font-size:15px;font-weight:800}
+.modal__body{padding:22px 20px}
+.modal__msg{font-size:14px;line-height:1.6;font-weight:600;color:var(--text);margin-bottom:18px}
+.modal__msg strong{color:var(--brand)}
+.modal__actions{display:flex;gap:10px;flex-wrap:wrap}
+.modal__actions .btn{flex:1;min-width:110px;justify-content:center}
+
+/* thank-you */
+.thankyou{text-align:center;padding:34px 24px}
+.thankyou__icon{
+  width:88px;height:88px;border-radius:50%;margin:0 auto 18px;
+  background:var(--ok-soft);display:grid;place-items:center;
+  animation:popIn .5s cubic-bezier(.34,1.56,.64,1);position:relative;
+}
+.thankyou__icon::after{
+  content:"";position:absolute;inset:-8px;border-radius:50%;
+  border:2px dashed var(--ok);opacity:.35;animation:spin 18s linear infinite;
+}
+.thankyou__icon svg{width:44px;height:44px;stroke:var(--ok);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.thankyou__title{font-size:22px;font-weight:900;letter-spacing:-.4px;margin-bottom:8px}
+.thankyou__msg{font-size:14px;color:var(--muted);line-height:1.6;font-weight:600;margin-bottom:22px}
+.thankyou__brand{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 16px;border-radius:99px;
+  background:var(--brand-soft);color:var(--brand);
+  font-size:13px;font-weight:800;letter-spacing:.2px;margin-bottom:20px;
+}
+.thankyou__brand svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.thankyou__btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;padding:13px 18px;border-radius:12px;
+  font-size:14.5px;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  box-shadow:0 12px 26px rgba(79,70,229,.38);
+  transition:transform .15s;
+}
+.thankyou__btn:hover{transform:translateY(-2px)}
+.thankyou__btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* navigation-block popup — shown BELOW the submit/cancel buttons */
+.navblock-modal .modal__body{padding-bottom:26px}
+.navblock-note{
+  margin-top:16px;padding:13px 15px;border-radius:12px;
+  background:var(--err-soft);border:1.5px solid rgba(220,38,38,.35);
+  color:var(--err);font-size:13.5px;font-weight:800;
+  display:flex;align-items:center;gap:10px;
+  animation:popIn .35s cubic-bezier(.34,1.56,.64,1);
+}
+.navblock-note svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+
+/* shield */
+.shield{
+  position:fixed;inset:0;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);
+  z-index:900;display:none;align-items:center;justify-content:center;padding:18px;text-align:center;
+}
+.shield.show{display:flex}
+.shield__box{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:28px 22px;max-width:380px;
+  box-shadow:var(--shadow-lg);
+}
+.shield__box svg{width:40px;height:40px;stroke:var(--warn);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:12px}
+.shield__box h3{font-size:16px;font-weight:800;margin-bottom:8px}
+.shield__box p{font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:18px}
+.shield__note{
+  margin-top:14px;padding:10px 13px;border-radius:10px;
+  background:var(--err-soft);border:1.5px solid rgba(220,38,38,.35);
+  color:var(--err);font-size:12.5px;font-weight:800;
+}
+
+/* toast */
+.toast-host{
+  position:fixed;bottom:calc(20px + var(--safe-bottom));right:20px;
+  display:flex;flex-direction:column;gap:8px;z-index:2000;
+  pointer-events:none;max-width:min(92vw,340px);
+}
+.toast{
+  background:var(--surface);border-left:5px solid var(--brand);
+  padding:11px 15px;border-radius:0 13px 13px 0;
+  box-shadow:var(--shadow-lg);font-weight:600;font-size:13px;
+  display:flex;align-items:center;gap:9px;
+  animation:fadeUp .3s cubic-bezier(.34,1.56,.64,1);
+  transition:opacity .25s,transform .25s;
+}
+.toast.ok{border-left-color:var(--ok)}
+.toast.err{border-left-color:var(--err)}
+.toast.warn{border-left-color:var(--warn)}
+.toast svg{width:17px;height:17px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.toast.ok svg{color:var(--ok)}
+.toast.err svg{color:var(--err)}
+.toast.warn svg{color:var(--warn)}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width:640px){
+  .page{padding:18px 14px 50px}
+  .hero{padding:22px 18px;border-radius:18px}
+  .hero__name{font-size:18px}
+  .hero__avatar{width:56px;height:56px;font-size:22px}
+  .course-card{padding:16px}
+  .course-card__title{font-size:16px}
+  .question-card{padding:16px}
+  .q-text{font-size:15.5px}
+  .option{padding:11px 12px;font-size:13.5px}
+  .option__letter{width:30px;height:30px;min-width:30px;font-size:12px}
+  .nav-row{flex-direction:column-reverse}
+  .nav-row .btn{width:100%;justify-content:center}
+  .modal-overlay{align-items:flex-end;padding:0}
+  .modal{border-radius:22px 22px 0 0;max-width:100%;max-height:94dvh;overflow-y:auto}
+  .modal__actions{flex-direction:column}
+  .modal__actions .btn{width:100%}
+  .toast-host{left:12px;right:12px;bottom:calc(12px + var(--safe-bottom));max-width:none}
+  .toast{border-radius:13px;border-left:none;border-top:4px solid var(--brand)}
+  .toast.ok{border-top-color:var(--ok);border-left-color:transparent}
+  .toast.err{border-top-color:var(--err);border-left-color:transparent}
+  .toast.warn{border-top-color:var(--warn);border-left-color:transparent}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+body.test-active{user-select:none;-webkit-user-select:none}
+</style>
+</head>
+<body>
+
+<!-- ===================== TOPBAR ===================== -->
+<header class="topbar">
+  <button class="back-btn" id="backBtn" aria-label="Back">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="topbar__title">Test</div>
+  <img class="topbar__logo" alt="E-Gyan"
+       src="https://lh3.googleusercontent.com/d/1siUly_xzPmq3H1ddt7-7KDTu8F4e_bnL"
+       onerror="this.style.background='linear-gradient(135deg,#4f46e5,#7c3aed)';this.removeAttribute('src')" />
+</header>
+
+<!-- ===================== MAIN ===================== -->
+<main id="root"></main>
+
+<!-- ===================== CONFIRM SUBMIT MODAL ===================== -->
+<div class="modal-overlay" id="submitModal">
+  <div class="modal">
+    <div class="modal__head warn">
+      <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <div class="modal__title">Confirm Submission</div>
+    </div>
+    <div class="modal__body">
+      <div class="modal__msg" id="submitModalMsg">
+        You have answered <strong id="answeredCount">0</strong> of <strong id="totalCount">50</strong> questions.<br><br>
+        Once submitted, you cannot change your answers. Are you sure?
+      </div>
+      <div class="modal__actions">
+        <button class="btn" id="btnCancelSubmit" type="button">Cancel</button>
+        <button class="btn submit" id="btnConfirmSubmit" type="button">Yes, Submit</button>
+      </div>
+      <!-- navigation-block note appears here when the user tries to leave -->
+      <div class="navblock-note" id="navBlockNote" style="display:none">
+        <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Submit your test and move</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== THANK YOU MODAL ===================== -->
+<div class="modal-overlay" id="thankYouModal">
+  <div class="modal">
+    <div class="thankyou">
+      <div class="thankyou__icon">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="thankyou__title">Thank You!</div>
+      <div class="thankyou__msg">Your Exam has been submitted.</div>
+      <div class="thankyou__brand">
+        <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        E-Gyan Skill Development
+      </div>
+      <button class="thankyou__btn" id="btnThankClose" type="button">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Back to Home
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== LOADING OVERLAY ===================== -->
+<div class="modal-overlay" id="loadingOverlay">
+  <div class="modal" style="max-width:300px">
+    <div class="modal__body" style="text-align:center;padding:34px 22px">
+      <div class="loader" style="margin:0 auto"></div>
+      <p style="margin-top:16px;font-weight:700;font-size:13.5px;color:var(--muted)" id="loadingMsg">Submitting…</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ANTI-CHEAT SHIELD ===================== -->
+<div class="shield" id="shield">
+  <div class="shield__box">
+    <svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+    <h3>Test Paused</h3>
+    <p>You left the test window. Return to continue. Leaving multiple times may auto-submit your test.</p>
+    <div class="shield__note">Submit your test and move</div>
+    <button class="btn primary" id="btnResume" type="button" style="width:100%;justify-content:center;margin-top:14px">Resume Test</button>
+  </div>
+</div>
+
+<div class="toast-host" id="toastHost"></div>
+
+<script>
+/* ==========================================================================
+   TEST PAGE — E-GYAN SKILL DEVELOPMENT
+   Enhanced:
+     • One-attempt-per-course lock (checks Result sheet by Email Id + Test Topic)
+     • Navigation guard popup "Submit your test and move"
+     • Hidden scrollbars (scrolling still works)
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------- CONFIG ---------- */
+  const SCRIPT_URL      = 'https://script.google.com/macros/s/AKfycbzpL75gSWIv6RmOjK1ZVEtersbpemKpGpfzPFM9NG_deqXCmYBOunsAVJZoRiEHSnlM/exec';
+  const SPREADSHEET_ID  = '16H_peidQ3ejAn9_Jce42ouxN2YMSxGzmqr6tLoUMvRk';
+  const RESULT_SHEET    = 'Result';
+
+  const SESSION_KEY     = 'egyan_session_v1';
+  const THEME_KEY       = 'egyan_theme';
+  const PROGRESS_KEY    = 'egyan_test_progress_v1';
+  const RESULT_CACHE_KEY = 'egyan_result_status_v1';
+
+  const SESSION_DURATION_MS = 24 * 60 * 60 * 1000;
+
+  /* Test config */
+  const TEST_DURATION = 60 * 60;
+  const PASSING_MARKS = 40;
+  const MARKS_PER_Q   = 2;
+
+  const COURSES = [
+    { name: 'Basic',         sheet: 'Basic',         label: 'Basic' },
+    { name: 'Tally',         sheet: 'Tally',         label: 'Tally' },
+    { name: 'Advance Excel', sheet: 'Advance Excel', label: 'Advance Excel' }
+  ];
+
+  const COL = {
+    SR_NO: 'Sr. No', QUESTION: 'Questions',
+    OPTION_1: 'Option 1', OPTION_2: 'Option 2',
+    OPTION_3: 'Option 3', OPTION_4: 'Option 4',
+    CORRECT: 'Correct'
+  };
+
+  /* ---------- DOM ---------- */
+  const $ = (id) => document.getElementById(id);
+  const root = $('root');
+  const backBtn = $('backBtn');
+  const submitModal = $('submitModal');
+  const thankYouModal = $('thankYouModal');
+  const loadingOverlay = $('loadingOverlay');
+  const loadingMsg = $('loadingMsg');
+  const shield = $('shield');
+  const toastHost = $('toastHost');
+  const navBlockNote = $('navBlockNote');
+
+  /* ---------- STATE ---------- */
+  let session = null;
+  let accounts = [];
+  let courses = [];
+  let activeCourse = null;
+  let questions = [];
+  let answers = {};
+  let currentIndex = 0;
+  let testStartedAt = null;
+  let timeRemaining = TEST_DURATION;
+  let timerIntervalId = null;
+  let isTestActive = false;
+  let isSubmitting = false;
+  let tabSwitchCount = 0;
+  const MAX_TAB_SWITCHES = 3;
+
+  /* Set of completed Test Topics (lowercased) for the logged-in student */
+  let completedTopics = new Set();
+
+  /* ---------- UTILITIES ---------- */
+  const normalize = (s) => (s == null ? '' : String(s)).trim().toLowerCase();
+  const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+
+  function pickColumn(row, candidates) {
+    if (!row) return '';
+    const keys = Object.keys(row);
+    for (const cand of candidates) {
+      const target = normalize(cand);
+      const hit = keys.find(k => normalize(k) === target);
+      if (hit !== undefined && row[hit] !== undefined && row[hit] !== '') return row[hit];
+    }
+    return '';
+  }
+
+  function showToast(msg, type = 'info', ms = 3000) {
+    const el = document.createElement('div');
+    el.className = 'toast ' + (type === 'ok' ? 'ok' : type === 'err' ? 'err' : type === 'warn' ? 'warn' : '');
+    const icon = type === 'ok'
+      ? '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>'
+      : type === 'err'
+        ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+        : type === 'warn'
+          ? '<svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+          : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+    el.innerHTML = icon + '<span>' + escapeHtml(msg) + '</span>';
+    toastHost.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0'; el.style.transform = 'translateY(10px)';
+      setTimeout(() => el.remove(), 250);
+    }, ms);
+  }
+
+  /* ---------- THEME ---------- */
+  function applyThemeFromPref() {
+    const saved = localStorage.getItem(THEME_KEY) || 'system';
+    const dark = saved === 'dark' ||
+      (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme-pref', saved);
+  }
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyThemeFromPref);
+  window.addEventListener('storage', (e) => { if (e.key === THEME_KEY) applyThemeFromPref(); });
+
+  /* ---------- SESSION ---------- */
+  function restoreSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      const s = JSON.parse(raw);
+      if (!s || !s.email) return null;
+      if (!s.expiresAt) {
+        const now = Date.now();
+        s.loginAt = now; s.expiresAt = now + SESSION_DURATION_MS;
+        localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+      }
+      if (Date.now() >= s.expiresAt) {
+        localStorage.removeItem(SESSION_KEY);
+        return null;
+      }
+      return s;
+    } catch (e) { return null; }
+  }
+
+  /* ---------- DATA LAYER ---------- */
+  const CACHE_KEY = 'egyan_accounts_v1';
+  function readCache() {
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      return (obj && obj.data) ? obj.data : null;
+    } catch (e) { return null; }
+  }
+  function writeCache(data) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (e) {}
+  }
+  async function fetchAccounts() {
+    const url = SCRIPT_URL
+      + '?spreadsheetId=' + encodeURIComponent(SPREADSHEET_ID)
+      + '&sheetName=' + encodeURIComponent('Account')
+      + '&_=' + Date.now();
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (json.status !== 'success') throw new Error(json.message || 'Server error');
+    return json.data || [];
+  }
+  async function loadAccounts() {
+    const cached = readCache();
+    if (cached) { accounts = cached; return accounts; }
+    const data = await fetchAccounts();
+    accounts = data; writeCache(data); return data;
+  }
+
+  function findAllForEmail(email) {
+    const target = normalize(email);
+    return accounts.filter(r => normalize(r['Email Id']) === target);
+  }
+  function toCourse(row) {
+    return {
+      name:   String(pickColumn(row, ['Student Name', 'Name']) || '').trim(),
+      email:  String(pickColumn(row, ['Email Id', 'Email', 'Login Id']) || '').trim(),
+      course: String(pickColumn(row, ['Course Name', 'Course']) || '').trim()
+    };
+  }
+
+  /* ==========================================================================
+     RESULT SHEET — completed-attempt lookup
+     ========================================================================== */
+  function readResultCache() {
+    try {
+      const raw = localStorage.getItem(RESULT_CACHE_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (!obj || !obj.ts || !Array.isArray(obj.topics)) return null;
+      return obj;
+    } catch (e) { return null; }
+  }
+  function writeResultCache(email, topics) {
+    try {
+      localStorage.setItem(RESULT_CACHE_KEY, JSON.stringify({
+        ts: Date.now(), email: normalize(email), topics
+      }));
+    } catch (e) {}
+  }
+
+  /**
+   * Fetch the Result sheet and build a Set of completed Test Topics
+   * (lowercased) for the given email.
+   */
+  async function fetchCompletedTopics(email) {
+    const target = normalize(email);
+    const url = SCRIPT_URL
+      + '?spreadsheetId=' + encodeURIComponent(SPREADSHEET_ID)
+      + '&sheetName=' + encodeURIComponent(RESULT_SHEET)
+      + '&_=' + Date.now();
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (json.status !== 'success' || !Array.isArray(json.data)) {
+      throw new Error(json.message || 'Failed to load Result sheet');
+    }
+    const set = new Set();
+    json.data.forEach(row => {
+      const rowEmail = normalize(pickColumn(row, ['Email Id', 'Email', 'Email ID', 'Login Id']));
+      if (rowEmail !== target) return;
+      const topic = normalize(pickColumn(row, ['Test Topic', 'TestTopic', 'Topic', 'Course']));
+      if (topic) set.add(topic);
+    });
+    return set;
+  }
+
+  async function loadCompletedTopics(email) {
+    // 1) Try cache first (fast paint) — only if it matches this email
+    const cached = readResultCache();
+    if (cached && cached.email === normalize(email)) {
+      completedTopics = new Set(cached.topics);
+      // refresh in background
+      fetchCompletedTopics(email).then(set => {
+        if (set.size !== completedTopics.size ||
+            [...set].some(t => !completedTopics.has(t))) {
+          completedTopics = set;
+          writeResultCache(email, [...set]);
+          // If landing is visible, re-render to update buttons
+          if (!isTestActive) renderLanding();
+        }
+      }).catch(() => {});
+      return;
+    }
+    // 2) Otherwise fetch synchronously before first render
+    const set = await fetchCompletedTopics(email);
+    completedTopics = set;
+    writeResultCache(email, [...set]);
+  }
+
+  function isCourseCompleted(courseName) {
+    return completedTopics.has(normalize(courseName));
+  }
+
+  /* ---------- QUESTION LOADING ---------- */
+  function normalizeCorrectValue(raw) {
+    if (raw == null) return 0;
+    const s = raw.toString().trim();
+    if (!s) return 0;
+    const num = parseInt(s, 10);
+    if (!isNaN(num) && num >= 1 && num <= 4) return num;
+    const low = s.toLowerCase();
+    if (low.startsWith('a')) return 1;
+    if (low.startsWith('b')) return 2;
+    if (low.startsWith('c')) return 3;
+    if (low.startsWith('d')) return 4;
+    return 0;
+  }
+
+  async function loadQuestions(sheetName) {
+    const url = SCRIPT_URL
+      + '?spreadsheetId=' + encodeURIComponent(SPREADSHEET_ID)
+      + '&sheetName=' + encodeURIComponent(sheetName)
+      + '&_=' + Date.now();
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (json.status !== 'success' || !Array.isArray(json.data)) {
+      throw new Error(json.message || 'Failed to load questions');
+    }
+    const rows = json.data;
+    const parsed = [];
+    for (const row of rows) {
+      const questionText = (row[COL.QUESTION] || '').toString().trim();
+      if (!questionText) continue;
+      const opts = [
+        (row[COL.OPTION_1] || '').toString().trim(),
+        (row[COL.OPTION_2] || '').toString().trim(),
+        (row[COL.OPTION_3] || '').toString().trim(),
+        (row[COL.OPTION_4] || '').toString().trim()
+      ];
+      const optionObjs = opts
+        .map((text, i) => text ? { letter: ['A','B','C','D'][i], num: i + 1, text } : null)
+        .filter(Boolean);
+      if (!optionObjs.length) continue;
+      parsed.push({
+        srNo:     (row[COL.SR_NO] || (parsed.length + 1)).toString().trim(),
+        question: questionText,
+        options:  optionObjs,
+        correct:  normalizeCorrectValue(row[COL.CORRECT])
+      });
+    }
+    return parsed;
+  }
+
+  /* ---------- RENDER: GATE / LOADING / ERROR ---------- */
+  function renderGate(msg) {
+    root.innerHTML = `
+      <div class="gate">
+        <div class="gate__card">
+          <div class="gate__icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h1>Login Required</h1>
+          <p>${escapeHtml(msg || 'Please login from the home page to take the test.')}</p>
+          <button class="gate__btn" id="goLogin">
+            <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Go to Login
+          </button>
+        </div>
+      </div>`;
+    root.querySelector('#goLogin').addEventListener('click', () => {
+      window.location.href = 'index.html';
+    });
+  }
+  function renderLoading(text) {
+    root.innerHTML = `<div class="loader-wrap"><div class="loader"></div><div>${escapeHtml(text || 'Loading…')}</div></div>`;
+  }
+  function renderError(msg) {
+    root.innerHTML = `
+      <div class="gate">
+        <div class="gate__card">
+          <div class="gate__icon" style="background:var(--err-soft);color:var(--err)">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          </div>
+          <h1>Something went wrong</h1>
+          <p>${escapeHtml(msg || 'Please try again.')}</p>
+          <button class="gate__btn" id="retryBtn">
+            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Retry
+          </button>
+        </div>
+      </div>`;
+    root.querySelector('#retryBtn').addEventListener('click', () => boot());
+  }
+
+  /* ---------- RENDER: LANDING ---------- */
+  function renderLanding() {
+    const initial = (session.name || 'S').trim().charAt(0).toUpperCase();
+    const name    = session.name  || 'Student';
+    const email   = session.email || '—';
+
+    // De-dupe courses
+    const seen = new Set();
+    const uniqueCourses = [];
+    courses.forEach(c => {
+      const key = normalize(c.course);
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      uniqueCourses.push(c.course);
+    });
+
+    const knownCourses = uniqueCourses.filter(c =>
+      COURSES.some(k => normalize(k.name) === normalize(c))
+    );
+
+    const courseCardsHtml = knownCourses.length
+      ? knownCourses.map(cName => {
+          const meta = COURSES.find(k => normalize(k.name) === normalize(cName));
+          const done = isCourseCompleted(meta.name);
+
+          return `
+            <article class="course-card${done ? ' done' : ''}">
+              <div class="course-card__head">
+                <div>
+                  <div class="course-card__label">Course</div>
+                  <div class="course-card__title">${escapeHtml(meta.label)}</div>
+                </div>
+                ${done ? `
+                  <span class="badge-done">
+                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    Submitted
+                  </span>` : ''}
+              </div>
+              <div class="course-card__meta">
+                <span class="chip"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> 50 Questions</span>
+                <span class="chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 60 Min</span>
+                <span class="chip"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> 100 Marks</span>
+                ${done ? `<span class="chip ok"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Already Submitted</span>` : ''}
+              </div>
+              <button class="btn-start" type="button"
+                      data-course="${escapeHtml(meta.name)}"
+                      data-sheet="${escapeHtml(meta.sheet)}"
+                      ${done ? 'disabled aria-disabled="true"' : ''}>
+                <svg viewBox="0 0 24 24">
+                  ${done
+                    ? '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
+                    : '<polygon points="5 3 19 12 5 21 5 3"/>'}
+                </svg>
+                ${done ? 'Test Already Submitted' : `Start Test — ${escapeHtml(meta.label)}`}
+              </button>
+            </article>`;
+        }).join('')
+      : `<article class="course-card">
+           <div class="course-card__head">
+             <div>
+               <div class="course-card__label">No course</div>
+               <div class="course-card__title">No test available</div>
+             </div>
+           </div>
+           <div class="course-card__meta">
+             <span class="chip">Your account has no test-enabled courses yet.</span>
+           </div>
+         </article>`;
+
+    root.innerHTML = `
+      <div class="page">
+        <section class="hero">
+          <div class="hero__row">
+            <div class="hero__avatar">${escapeHtml(initial)}</div>
+            <div class="hero__meta">
+              <div class="hero__name">${escapeHtml(name)}</div>
+              <div class="hero__email" title="${escapeHtml(email)}">
+                <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <span>${escapeHtml(email)}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-title">
+          Available Tests
+          <span class="section-title__count">${knownCourses.length}</span>
+        </div>
+        <section class="course-list">
+          ${courseCardsHtml}
+        </section>
+
+        <section class="instructions">
+          <div class="instructions__head">
+            <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <div class="instructions__title">Instructions</div>
+          </div>
+          <ul class="instr-list">
+            <li><strong>Total Questions:</strong> 50 questions per course.</li>
+			<li><strong>Marks:</strong> Each Question carry 2 Marks.</li>
+            <li><strong>Duration:</strong> 60 minutes. The test auto-submits when time is up.</li>
+            <li><strong>Skip if unsure:</strong> If you don't know an answer, skip the question — there is no negative marking.</li>
+            <li><strong>Read carefully:</strong> Analyse each question carefully and pick the correct answer.</li>
+            <li><strong>Stay on this tab:</strong> Do not close, refresh, or switch tabs during the test. Leaving multiple times will auto-submit your test.</li>
+            <li><strong>One attempt per course:</strong> Once you submit a course test, you cannot take it again. The button will be disabled.</li>
+            <li><strong>Submit once:</strong> Once you submit, your answers cannot be changed. You will see a confirmation popup, not your score.</li>
+          </ul>
+        </section>
+      </div>`;
+
+    // Bind start buttons (only enabled ones)
+    root.querySelectorAll('.btn-start').forEach(btn => {
+      if (btn.disabled) return;
+      btn.addEventListener('click', () => {
+        const courseName = btn.dataset.course;
+        const sheet = btn.dataset.sheet;
+        // Final guard — re-check completion in case cache refreshed
+        if (isCourseCompleted(courseName)) {
+          showToast('This test has already been submitted.', 'warn');
+          renderLanding();
+          return;
+        }
+        startCourse(courseName, sheet);
+      });
+    });
+  }
+
+  /* ---------- START TEST ---------- */
+  async function startCourse(courseName, sheetName) {
+    if (isTestActive) { showToast('A test is already in progress.', 'warn'); return; }
+
+    // 🔒 Second-line guard: re-check completion live
+    if (isCourseCompleted(courseName)) {
+      showToast('This test has already been submitted.', 'warn');
+      renderLanding();
+      return;
+    }
+
+    activeCourse = { name: courseName, sheet: sheetName, label: courseName };
+
+    // Check for existing saved progress
+    const saved = loadProgress();
+    if (saved && saved.course === courseName) {
+      const resume = confirm(
+        `You have an unfinished attempt for "${courseName}".\n\n` +
+        `Click OK to resume, or Cancel to start fresh.`
+      );
+      if (!resume) {
+        clearProgress();
+      } else {
+        renderLoading('Resuming test…');
+        try {
+          questions = await loadQuestions(sheetName);
+          if (!questions.length) { renderError('No questions found in this test.'); return; }
+          renderTestView();
+          restoreFromSaved(saved);
+          return;
+        } catch (e) { renderError(e.message); return; }
+      }
+    } else if (saved) {
+      clearProgress();
+    }
+
+    renderLoading('Loading questions…');
+    try {
+      const q = await loadQuestions(sheetName);
+      if (!q.length) {
+        renderError('No questions found in this test. Please contact your academy.');
+        return;
+      }
+      questions = q;
+      renderTestView();
+      beginTest();
+    } catch (err) {
+      console.error('[startCourse]', err);
+      renderError('Unable to load questions: ' + (err.message || 'Network error'));
+    }
+  }
+
+  /* ---------- RENDER: TEST VIEW ---------- */
+  function renderTestView() {
+    root.innerHTML = `
+      <div class="page">
+        <div class="test-header">
+          <div class="test-header__info">
+            <div class="test-header__name" id="thName">${escapeHtml(session.name || 'Student')}</div>
+            <div class="test-header__topic">
+              <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span id="thTopic">${escapeHtml(activeCourse.label)}</span>
+            </div>
+          </div>
+          <div class="timer" id="timerBox">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span id="timerText">60:00</span>
+          </div>
+        </div>
+
+        <div class="progress"><div class="progress__bar" id="progressBar"></div></div>
+
+        <div class="question-card">
+          <div class="q-meta">
+            <span class="q-badge">Question <span id="qNum">1</span></span>
+            <span class="q-counter">of <span id="qTotal">${questions.length}</span></span>
+          </div>
+          <div class="q-text" id="qText">Loading…</div>
+          <div class="options" id="optionsList"></div>
+
+          <div class="nav-row">
+            <button class="btn" id="btnPrev" type="button">
+              <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Previous
+            </button>
+            <button class="btn primary" id="btnNext" type="button">
+              Next <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button class="btn submit" id="btnSubmit" type="button" style="display:none">
+              <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Submit
+            </button>
+          </div>
+        </div>
+
+        <div class="dots" id="dots"></div>
+      </div>`;
+
+    $('btnPrev').addEventListener('click', goPrev);
+    $('btnNext').addEventListener('click', goNext);
+    $('btnSubmit').addEventListener('click', openSubmitModal);
+
+    buildDots();
+    renderQuestion();
+    updateProgress();
+  }
+
+  function beginTest() {
+    isTestActive = true;
+    testStartedAt = Date.now();
+    timeRemaining = TEST_DURATION;
+    answers = {};
+    currentIndex = 0;
+    tabSwitchCount = 0;
+    document.body.classList.add('test-active');
+    buildDots();
+    renderQuestion();
+    updateProgress();
+    startTimer();
+    showToast('Test started. Good luck!', 'ok', 2400);
+  }
+
+  function restoreFromSaved(saved) {
+    isTestActive = true;
+    testStartedAt = saved.startedAt || Date.now();
+    answers = saved.answers || {};
+    currentIndex = Math.min(saved.currentIndex || 0, questions.length - 1);
+    tabSwitchCount = saved.tabSwitchCount || 0;
+    timeRemaining = Math.max(10, saved.timeRemaining || TEST_DURATION);
+    if (saved.startedAt) {
+      const elapsed = Math.floor((Date.now() - saved.startedAt) / 1000);
+      const remaining = Math.max(10, TEST_DURATION - elapsed);
+      timeRemaining = Math.min(timeRemaining, remaining);
+    }
+    document.body.classList.add('test-active');
+    buildDots();
+    renderQuestion();
+    updateProgress();
+    startTimer();
+    showToast('Test resumed', 'info', 2400);
+  }
+
+  /* ---------- QUESTION RENDERING ---------- */
+  function renderQuestion() {
+    const q = questions[currentIndex];
+    if (!q) return;
+    $('qNum').textContent = currentIndex + 1;
+    $('qTotal').textContent = questions.length;
+    $('qText').textContent = q.question;
+
+    const list = $('optionsList');
+    list.innerHTML = q.options.map(opt => {
+      const selected = answers[currentIndex] === opt.num;
+      return `
+        <button class="option${selected ? ' selected' : ''}" type="button" data-opt="${opt.num}" aria-pressed="${selected}">
+          <span class="option__letter">${opt.letter}</span>
+          <span class="option__text">${escapeHtml(opt.text)}</span>
+        </button>`;
+    }).join('');
+
+    list.querySelectorAll('.option').forEach(btn => {
+      btn.addEventListener('click', () => selectOption(parseInt(btn.dataset.opt, 10)));
+    });
+
+    const isLast = currentIndex === questions.length - 1;
+    $('btnPrev').disabled = currentIndex === 0;
+    $('btnNext').style.display   = isLast ? 'none' : 'inline-flex';
+    $('btnSubmit').style.display = isLast ? 'inline-flex' : 'none';
+
+    updateDots();
+    updateProgress();
+    saveProgress();
+  }
+
+  function selectOption(num) {
+    if (!isTestActive) return;
+    answers[currentIndex] = num;
+    document.querySelectorAll('.option').forEach(btn => {
+      const isSel = parseInt(btn.dataset.opt, 10) === num;
+      btn.classList.toggle('selected', isSel);
+      btn.setAttribute('aria-pressed', String(isSel));
+    });
+    updateDots();
+    updateProgress();
+    saveProgress();
+  }
+
+  function updateProgress() {
+    const answered = Object.keys(answers).length;
+    const pct = questions.length ? (answered / questions.length) * 100 : 0;
+    $('progressBar').style.width = pct + '%';
+  }
+
+  function buildDots() {
+    const dots = $('dots');
+    if (!dots) return;
+    dots.innerHTML = questions.map((_, i) =>
+      `<button class="dot" type="button" data-idx="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`
+    ).join('');
+    dots.querySelectorAll('.dot').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.idx, 10);
+        if (idx === currentIndex) return;
+        currentIndex = idx;
+        renderQuestion();
+      });
+    });
+    updateDots();
+  }
+  function updateDots() {
+    document.querySelectorAll('.dot').forEach(btn => {
+      const idx = parseInt(btn.dataset.idx, 10);
+      btn.classList.toggle('active', idx === currentIndex);
+      btn.classList.toggle('answered', answers[idx] != null);
+    });
+  }
+  function goPrev() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
+  function goNext() { if (currentIndex < questions.length - 1) { currentIndex++; renderQuestion(); } }
+
+  /* ---------- TIMER ---------- */
+  function startTimer() {
+    stopTimer();
+    updateTimerUI();
+    timerIntervalId = setInterval(() => {
+      timeRemaining--;
+      if (timeRemaining <= 0) {
+        timeRemaining = 0;
+        updateTimerUI();
+        stopTimer();
+        showToast('Time is up! Auto-submitting…', 'warn', 3000);
+        submitTest(true);
+        return;
+      }
+      updateTimerUI();
+      if (timeRemaining % 5 === 0) saveProgress();
+    }, 1000);
+  }
+  function stopTimer() {
+    if (timerIntervalId) { clearInterval(timerIntervalId); timerIntervalId = null; }
+  }
+  function updateTimerUI() {
+    const box = $('timerBox'), txt = $('timerText');
+    if (!box || !txt) return;
+    const m = Math.floor(timeRemaining / 60);
+    const s = timeRemaining % 60;
+    txt.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    box.classList.remove('warn', 'danger');
+    if (timeRemaining <= 60) box.classList.add('danger');
+    else if (timeRemaining <= 300) box.classList.add('warn');
+  }
+
+  /* ---------- SUBMIT ---------- */
+  function openSubmitModal() {
+    const answered = Object.keys(answers).length;
+    $('answeredCount').textContent = answered;
+    $('totalCount').textContent = questions.length;
+    submitModal.classList.add('show');
+  }
+  function closeSubmitModal() { submitModal.classList.remove('show'); navBlockNote.style.display = 'none'; }
+
+  async function submitTest(auto = false) {
+    if (isSubmitting) return;
+    isSubmitting = true;
+    closeSubmitModal();
+    loadingMsg.textContent = auto ? 'Time up — submitting…' : 'Submitting…';
+    loadingOverlay.classList.add('show');
+    stopTimer();
+    isTestActive = false;
+    document.body.classList.remove('test-active');
+    shield.classList.remove('show');
+
+    try {
+      const summary = computeSummary();
+      await saveResult(summary);
+      clearProgress();
+
+      // 🔒 Mark this course as completed locally so the button disables immediately
+      completedTopics.add(normalize(activeCourse.name));
+      writeResultCache(session.email, [...completedTopics]);
+
+      loadingOverlay.classList.remove('show');
+      thankYouModal.classList.add('show');
+
+    } catch (err) {
+      console.error('[submit]', err);
+      loadingOverlay.classList.remove('show');
+      showToast('Submission failed: ' + (err.message || 'Network error'), 'err', 5000);
+      isSubmitting = false;
+      isTestActive = true;
+      document.body.classList.add('test-active');
+      startTimer();
+      return;
+    }
+    isSubmitting = false;
+  }
+
+  function computeSummary() {
+    let correct = 0, incorrect = 0, skipped = 0;
+    questions.forEach((q, i) => {
+      const chosen = answers[i];
+      if (chosen == null) { skipped++; return; }
+      if (q.correct && chosen === q.correct) correct++;
+      else incorrect++;
+    });
+    const total = questions.length;
+    const percentage = total > 0 ? Math.round((correct * 100 / total) * 100) / 100 : 0;
+    const marksObtained = correct * MARKS_PER_Q;
+    const passed = marksObtained >= PASSING_MARKS;
+    const timeTakenSec = testStartedAt ? Math.max(0, Math.floor((Date.now() - testStartedAt) / 1000)) : 0;
+    return {
+      correct, incorrect, skipped, total,
+      percentage, marksObtained, passed, timeTakenSec,
+      remark: getRemark(percentage)
+    };
+  }
+  function getRemark(p) {
+    if (p < 40) return 'You Need to Study Hard, and attempt Re-Exam';
+    if (p < 60) return 'You Need to work more hard and Achieve more';
+    if (p < 80) return 'Your Achievement need more';
+    return 'Your Excellency is here, Good';
+  }
+  function formatTimeTaken(sec) {
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return m === 0 ? `${s} sec` : `${m} min ${s} sec`;
+  }
+  function formatDateDMY(d) {
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  async function saveResult(summary) {
+    const now = new Date();
+    const params = new URLSearchParams();
+
+    params.append('action',        'insert');
+    params.append('spreadsheetId', SPREADSHEET_ID);
+    params.append('sheetName',     RESULT_SHEET);
+
+    params.append('Student Name',      session.name);
+    params.append('Email Id',          session.email);
+    params.append('Date',              formatDateDMY(now));
+    params.append('Test Topic',        activeCourse.label);
+    params.append('Correct Answers',   String(summary.correct));
+    params.append('Incorrect Answers', String(summary.incorrect));
+    params.append('Skipped Questions', String(summary.skipped));
+    params.append('Total Questions',   String(summary.total));
+    params.append('Percentage',        String(summary.percentage) + '%');
+    params.append('Status',            summary.passed ? 'Pass' : 'Fail');
+    params.append('Time Taken',        formatTimeTaken(summary.timeTakenSec));
+    params.append('Remarks',           summary.remark);
+
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString()
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (json.status !== 'success') throw new Error(json.message || 'Failed to save result');
+    return json;
+  }
+
+  /* ==========================================================================
+     ANTI-CHEAT + NAVIGATION GUARD
+     ========================================================================== */
+  let navBlockShown = false;
+
+  function showNavBlockNote() {
+    // Show the "Submit your test and move" note inside the submit modal
+    // (below the Submit/Cancel buttons) AND the shield.
+    if (!submitModal.classList.contains('show')) {
+      // Open the confirm-submit modal so the note is visible
+      openSubmitModal();
+    }
+    navBlockNote.style.display = 'flex';
+    shield.classList.add('show');
+    navBlockShown = true;
+  }
+
+  function armAntiCheat() {
+    document.addEventListener('visibilitychange', () => {
+      if (!isTestActive) return;
+      if (document.hidden) {
+        tabSwitchCount++;
+        showNavBlockNote();
+        if (tabSwitchCount >= MAX_TAB_SWITCHES) {
+          showToast('Too many tab switches — auto-submitting.', 'err', 4000);
+          submitTest(true);
+        }
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (isTestActive && document.visibilityState === 'visible') {
+        showNavBlockNote();
+      }
+    });
+
+    document.addEventListener('contextmenu', (e) => { if (isTestActive) e.preventDefault(); });
+    document.addEventListener('keydown', (e) => {
+      if (!isTestActive) return;
+      const key = (e.key || '').toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && ['c','v','p','s','u','a'].includes(key)) {
+        e.preventDefault();
+        showToast('Not allowed during the test', 'warn', 1500);
+      }
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (isTestActive) {
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      }
+    });
+
+    // Popstate guard: if the user presses browser Back while test is active,
+    // re-push a history entry and show the note.
+    window.addEventListener('popstate', () => {
+      if (isTestActive) {
+        history.pushState(null, '', location.href);
+        showNavBlockNote();
+      }
+    });
+  }
+
+  /* ---------- PROGRESS PERSISTENCE ---------- */
+  function saveProgress() {
+    if (!isTestActive || !activeCourse) return;
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+        email: session.email,
+        course: activeCourse.name,
+        startedAt: testStartedAt,
+        answers, currentIndex, tabSwitchCount, timeRemaining
+      }));
+    } catch (e) {}
+  }
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(PROGRESS_KEY);
+      if (!raw) return null;
+      const s = JSON.parse(raw);
+      if (!s || s.email !== session.email) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function clearProgress() {
+    try { localStorage.removeItem(PROGRESS_KEY); } catch (e) {}
+  }
+  setInterval(() => { if (isTestActive) saveProgress(); }, 3000);
+
+  /* ---------- BACK BUTTON ---------- */
+  backBtn.addEventListener('click', () => {
+    if (isTestActive) {
+      showNavBlockNote();
+      return;
+    }
+    if (history.length > 1) history.back();
+    else window.location.href = 'index.html';
+  });
+
+  /* ---------- MODAL / SHIELD EVENTS ---------- */
+  $('btnCancelSubmit').addEventListener('click', closeSubmitModal);
+  $('btnConfirmSubmit').addEventListener('click', () => submitTest(false));
+  submitModal.addEventListener('click', (e) => { if (e.target === submitModal) closeSubmitModal(); });
+  $('btnThankClose').addEventListener('click', () => {
+    window.location.href = 'index.html';
+  });
+  $('btnResume').addEventListener('click', () => {
+    shield.classList.remove('show');
+    navBlockNote.style.display = 'none';
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+  });
+
+  /* ==========================================================================
+     BOOT
+     ========================================================================== */
+  async function boot() {
+    applyThemeFromPref();
+    armAntiCheat();
+
+    session = restoreSession();
+    if (!session) { renderGate(); return; }
+
+    renderLoading('Loading your account…');
+
+    try {
+      await loadAccounts();
+    } catch (e) {
+      renderError('Unable to load account data. Check your connection and retry.');
+      return;
+    }
+
+    const rows = findAllForEmail(session.email);
+    if (!rows.length) {
+      renderGate('No account found for this Email ID.');
+      return;
+    }
+
+    courses = rows.map(toCourse);
+    if (courses[0] && courses[0].name) session.name = courses[0].name;
+
+    // 🔒 Load completed attempts from the Result sheet before rendering
+    renderLoading('Checking your test history…');
+    try {
+      await loadCompletedTopics(session.email);
+    } catch (e) {
+      // If Result sheet can't be read, fall back to cached status (may be empty)
+      const cached = readResultCache();
+      if (cached && cached.email === normalize(session.email)) {
+        completedTopics = new Set(cached.topics);
+      }
+    }
+
+    renderLanding();
+  }
+
+  // expose a tiny API
+  window.EGyanTest = {
+    getSession: () => session,
+    getCourses: () => courses.slice(),
+    getCompletedTopics: () => [...completedTopics]
+  };
+
+  boot();
+})();
+</script>
+</body>
+</html>

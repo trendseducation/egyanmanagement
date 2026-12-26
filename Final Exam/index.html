@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#4f46e5" />
+<title>E-Gyan Skill Development</title>
+
+<!-- ===================== THEME (must run before paint) ===================== -->
+<script>
+  (function () {
+    const saved = localStorage.getItem('egyan_theme') || 'system';
+    const dark = saved === 'dark' ||
+      (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme-pref', saved);
+  })();
+</script>
+
+<style>
+/* ===================== DESIGN TOKENS ===================== */
+:root{
+  --brand:#4f46e5; --brand-2:#7c3aed; --brand-soft:#eef2ff;
+  --bg:#f5f6fa; --surface:#ffffff; --surface-2:#f8f9fc;
+  --text:#111827; --muted:#6b7280; --border:#e5e7eb;
+  --shadow:0 8px 30px rgba(17,24,39,.08);
+  --shadow-lg:0 18px 50px rgba(17,24,39,.14);
+  --ok:#16a34a; --err:#dc2626; --warn:#d97706;
+  --sidebar-w:30%; --content-w:70%;
+  --radius:16px; --radius-sm:10px;
+  --t:.28s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="dark"]{
+  --brand:#818cf8; --brand-2:#a78bfa; --brand-soft:#1e1b4b;
+  --bg:#0b0d12; --surface:#141821; --surface-2:#1b2130;
+  --text:#e5e7eb; --muted:#9ca3af; --border:#2a3142;
+  --shadow:0 8px 30px rgba(0,0,0,.5);
+  --shadow-lg:0 18px 50px rgba(0,0,0,.65);
+}
+
+/* ===================== RESET ===================== */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',sans-serif;
+  background:var(--bg); color:var(--text);
+  transition:background var(--t),color var(--t);
+  overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--brand);color:#fff}
+
+/* ===================== APP SHELL ===================== */
+.app{display:flex;height:100vh;height:100dvh;width:100%;overflow:hidden}
+
+/* ---------- SIDEBAR (30%) ---------- */
+.sidebar{
+  width:var(--sidebar-w); min-width:270px; max-width:380px;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex; flex-direction:column;
+  box-shadow:var(--shadow);
+  z-index:40;
+  transition:transform var(--t), background var(--t);
+}
+.sidebar__head{
+  padding:20px 18px 14px;
+  display:flex; align-items:center; gap:12px;
+  border-bottom:1px solid var(--border);
+}
+.logo{
+  width:46px;height:46px;border-radius:12px;object-fit:cover;
+  background:var(--brand-soft);
+  border:1px solid var(--border);
+  flex:0 0 auto;
+  box-shadow:0 4px 14px rgba(79,70,229,.25);
+}
+.brand__name{font-size:15px;font-weight:800;letter-spacing:-.2px;line-height:1.15}
+.brand__sub{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+
+/* user chip */
+.user-chip{
+  margin:14px 14px 0; padding:12px;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  color:#fff; border-radius:var(--radius);
+  display:none; align-items:flex-start; gap:11px;
+  box-shadow:0 10px 26px rgba(79,70,229,.35);
+}
+.user-chip.show{display:flex; animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+.user-chip__avatar{
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(255,255,255,.22);
+  display:grid;place-items:center;font-weight:800;font-size:16px;
+  flex:0 0 auto;
+}
+.user-chip__meta{min-width:0;flex:1}
+.user-chip__name{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* multi-course pills */
+.user-chip__courses{
+  display:flex; flex-wrap:wrap; gap:5px;
+  margin-top:6px;
+}
+.course-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:99px;
+  background:rgba(255,255,255,.22);
+  font-size:10.5px;font-weight:700;letter-spacing:.1px;
+  white-space:nowrap;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;
+  border:1px solid rgba(255,255,255,.25);
+  backdrop-filter:blur(4px);
+}
+.course-pill__dot{
+  width:5px;height:5px;border-radius:50%;
+  background:#4ade80;flex:0 0 auto;
+  box-shadow:0 0 0 2px rgba(74,222,128,.35);
+}
+.course-pill__text{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  max-width:150px;
+}
+.course-pill__more{
+  background:rgba(255,255,255,.32);
+  font-size:10.5px;font-weight:800;
+}
+
+/* nav */
+.nav{padding:14px 12px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex:1}
+.nav::-webkit-scrollbar{width:6px}
+.nav::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+
+.nav__btn{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;border-radius:12px;
+  font-size:14px;font-weight:600;color:var(--text);
+  background:transparent;text-align:left;width:100%;
+  transition:background var(--t),transform .15s,color var(--t);
+  position:relative;
+}
+.nav__btn:hover{background:var(--surface-2);transform:translateX(2px)}
+.nav__btn:active{transform:scale(.98)}
+.nav__btn.active{background:var(--brand-soft);color:var(--brand)}
+.nav__btn.active::before{
+  content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:4px;height:22px;border-radius:0 4px 4px 0;background:var(--brand);
+}
+.nav__icon{width:20px;height:20px;flex:0 0 auto;display:grid;place-items:center}
+.nav__icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav__spacer{flex:1}
+
+/* login button */
+.btn-login{
+  margin:0 4px 6px;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  padding:13px 16px;border-radius:12px;
+  font-size:14px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  box-shadow:0 10px 24px rgba(79,70,229,.38);
+  transition:transform .15s,box-shadow var(--t),filter var(--t);
+  position:relative;overflow:hidden;
+}
+.btn-login::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.35),transparent 70%);
+  transform:translateX(-100%);transition:transform .6s;
+}
+.btn-login:hover::after{transform:translateX(100%)}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(79,70,229,.5)}
+.btn-login:active{transform:scale(.97)}
+.btn-login.logged{display:none}
+
+/* logout */
+.btn-logout{
+  margin:6px 4px 14px;
+  padding:11px 14px;border-radius:12px;
+  font-size:13.5px;font-weight:700;
+  color:var(--err);background:transparent;
+  border:1.5px solid rgba(220,38,38,.35);
+  display:none;align-items:center;justify-content:center;gap:8px;
+  transition:background var(--t),transform .15s;
+}
+.btn-logout.show{display:flex}
+.btn-logout:hover{background:rgba(220,38,38,.08)}
+.btn-logout:active{transform:scale(.97)}
+
+/* ---------- MAIN CONTENT (70%) ---------- */
+.content{
+  flex:1;width:var(--content-w);
+  display:flex;flex-direction:column;
+  overflow:hidden;position:relative;
+}
+.content__topbar{
+  display:none;align-items:center;gap:12px;
+  padding:12px 16px;background:var(--surface);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:20;
+}
+.menu-btn{
+  width:42px;height:42px;border-radius:11px;
+  display:grid;place-items:center;background:var(--surface-2);
+  transition:background var(--t);
+}
+.menu-btn svg{width:22px;height:22px;stroke:var(--text);fill:none;stroke-width:2;stroke-linecap:round}
+.topbar__title{font-size:15px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.content__body{
+  flex:1;overflow-y:auto;padding:26px;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.content__body::-webkit-scrollbar{width:8px}
+.content__body::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+
+/* welcome */
+.welcome{
+  text-align:center;max-width:520px;padding:34px;
+  animation:fadeUp .5s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.welcome__logo{
+  width:96px;height:96px;border-radius:24px;object-fit:cover;
+  margin:0 auto 18px;box-shadow:var(--shadow-lg);
+  border:1px solid var(--border);
+}
+.welcome h1{font-size:26px;font-weight:900;letter-spacing:-.5px;margin-bottom:8px}
+.welcome p{color:var(--muted);font-size:14.5px;line-height:1.65}
+.welcome__badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.badge{
+  padding:8px 14px;border-radius:99px;font-size:12.5px;font-weight:700;
+  background:var(--surface);border:1px solid var(--border);color:var(--muted);
+  box-shadow:var(--shadow);
+}
+
+/* view container */
+.view{width:100%;max-width:620px;animation:fadeUp .4s ease}
+
+/* card */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);
+}
+.card h2{font-size:20px;font-weight:800;margin-bottom:6px;letter-spacing:-.3px}
+.card .sub{color:var(--muted);font-size:13.5px;margin-bottom:22px;line-height:1.6}
+
+/* form */
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:7px;letter-spacing:.2px}
+.input-wrap{position:relative;display:flex;align-items:center}
+.input-wrap svg.lead{
+  position:absolute;left:13px;width:18px;height:18px;
+  stroke:var(--muted);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+  pointer-events:none;
+}
+.input{
+  width:100%;padding:13px 14px 13px 42px;
+  font-size:14.5px;color:var(--text);
+  background:var(--surface-2);
+  border:1.5px solid var(--border);border-radius:12px;
+  transition:border-color var(--t),box-shadow var(--t),background var(--t);
+  outline:none;
+}
+.input:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(79,70,229,.14);background:var(--surface)}
+.input::placeholder{color:var(--muted);opacity:.75}
+.input-wrap.has-toggle .input{padding-right:46px}
+.toggle-pw{
+  position:absolute;right:6px;width:38px;height:38px;
+  display:grid;place-items:center;border-radius:10px;
+  transition:background var(--t);
+}
+.toggle-pw:hover{background:var(--surface-2)}
+.toggle-pw svg{width:19px;height:19px;stroke:var(--muted);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.toggle-pw.on svg{stroke:var(--brand)}
+
+.btn-primary{
+  width:100%;padding:14px;border-radius:12px;
+  font-size:15px;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  box-shadow:0 12px 28px rgba(79,70,229,.4);
+  transition:transform .15s,box-shadow var(--t),opacity var(--t);
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  margin-top:6px;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(79,70,229,.52)}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary:disabled{opacity:.65;cursor:not-allowed;transform:none}
+
+.spinner{
+  width:17px;height:17px;border-radius:50%;
+  border:2.5px solid rgba(255,255,255,.35);
+  border-top-color:#fff;
+  animation:spin .7s linear infinite;display:none;
+}
+.btn-primary.loading .spinner{display:block}
+.btn-primary.loading .btn-label{opacity:.85}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.alert{
+  padding:11px 14px;border-radius:11px;font-size:13px;font-weight:600;
+  margin-bottom:16px;display:none;align-items:center;gap:9px;line-height:1.45;
+}
+.alert.show{display:flex}
+.alert.err{background:rgba(220,38,38,.1);color:var(--err);border:1px solid rgba(220,38,38,.25)}
+.alert.ok{background:rgba(22,163,74,.1);color:var(--ok);border:1px solid rgba(22,163,74,.25)}
+.alert svg{width:17px;height:17px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* info rows */
+.info-grid{display:grid;gap:12px;margin-top:18px}
+.info-row{
+  display:flex;align-items:center;gap:13px;
+  padding:13px 15px;border-radius:12px;
+  background:var(--surface-2);border:1px solid var(--border);
+}
+.info-row__icon{
+  width:38px;height:38px;border-radius:10px;flex:0 0 auto;
+  background:var(--brand-soft);color:var(--brand);
+  display:grid;place-items:center;
+}
+.info-row__icon svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.info-row__label{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.info-row__val{font-size:14.5px;font-weight:700;margin-top:2px;word-break:break-word}
+
+/* settings */
+.setting-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:15px;border-radius:13px;
+  background:var(--surface-2);border:1px solid var(--border);
+  margin-bottom:12px;
+}
+.setting-row__title{font-size:14px;font-weight:700}
+.setting-row__desc{font-size:12px;color:var(--muted);margin-top:2px}
+
+.switch{position:relative;width:54px;height:30px;flex:0 0 auto}
+.switch input{opacity:0;width:0;height:0}
+.switch__track{
+  position:absolute;inset:0;border-radius:99px;
+  background:var(--border);transition:background var(--t);cursor:pointer;
+}
+.switch__track::after{
+  content:"";position:absolute;top:3px;left:3px;
+  width:24px;height:24px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);
+  transition:transform var(--t);
+}
+.switch input:checked + .switch__track{background:var(--brand)}
+.switch input:checked + .switch__track::after{transform:translateX(24px)}
+
+.seg{
+  display:flex;background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:4px;gap:4px;
+}
+.seg button{
+  flex:1;padding:9px 12px;border-radius:9px;font-size:13px;font-weight:700;
+  color:var(--muted);transition:background var(--t),color var(--t);
+}
+.seg button.active{background:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.35)}
+
+/* loader */
+.loader{
+  width:38px;height:38px;border-radius:50%;
+  border:3.5px solid var(--border);border-top-color:var(--brand);
+  animation:spin .8s linear infinite;margin:0 auto;
+}
+
+/* overlay */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);
+  backdrop-filter:blur(2px);
+  opacity:0;pointer-events:none;transition:opacity var(--t);
+  z-index:35;
+}
+.overlay.show{opacity:1;pointer-events:auto}
+
+/* ===================== MOBILE ===================== */
+@media (max-width:860px){
+  .sidebar{
+    position:fixed;top:0;left:0;bottom:0;
+    width:82%;max-width:320px;min-width:0;
+    transform:translateX(-105%);
+    box-shadow:var(--shadow-lg);
+  }
+  .sidebar.open{transform:translateX(0)}
+  .content{width:100%}
+  .content__topbar{display:flex}
+  .content__body{padding:18px 14px}
+  .card{padding:20px;border-radius:14px}
+  .welcome{padding:20px}
+  .welcome h1{font-size:22px}
+}
+
+@media (max-width:400px){
+  .brand__name{font-size:13.5px}
+  .nav__btn{padding:11px 12px;font-size:13.5px}
+  .course-pill__text{max-width:110px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===================== SIDEBAR (30%) ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__head">
+      <img class="logo" id="logoImg" alt="E-Gyan Logo"
+           src="https://lh3.googleusercontent.com/d/1siUly_xzPmq3H1ddt7-7KDTu8F4e_bnL"
+           onerror="this.style.background='linear-gradient(135deg,#4f46e5,#7c3aed)';this.removeAttribute('src')" />
+      <div>
+        <div class="brand__name">E-Gyan Skill Development</div>
+        <div class="brand__sub">Computer Class</div>
+      </div>
+    </div>
+
+    <!-- user chip -->
+    <div class="user-chip" id="userChip">
+      <div class="user-chip__avatar" id="userAvatar">S</div>
+      <div class="user-chip__meta">
+        <div class="user-chip__name" id="userName">Student Name</div>
+        <div class="user-chip__courses" id="userCourses"></div>
+      </div>
+    </div>
+
+    <!-- nav -->
+    <nav class="nav" id="nav">
+      <button class="btn-login" id="btnLogin">
+        <span class="nav__icon"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg></span>
+        Login
+      </button>
+
+      <button class="nav__btn" data-view="profile">
+        <span class="nav__icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+        Profile
+      </button>
+
+      <button class="nav__btn" data-view="registration">
+        <span class="nav__icon"><svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg></span>
+        Our Registration
+      </button>
+
+      <button class="nav__btn" data-view="test">
+        <span class="nav__icon"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+        Test
+      </button>
+
+      <button class="nav__btn" data-view="result">
+        <span class="nav__icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></span>
+        Result
+      </button>
+
+      <button class="nav__btn" data-view="certificate">
+        <span class="nav__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg></span>
+        Certificate
+      </button>
+
+      <button class="nav__btn" data-view="about">
+        <span class="nav__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
+        About Us
+      </button>
+
+      <button class="nav__btn" data-view="settings">
+        <span class="nav__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        Setting
+      </button>
+
+      <div class="nav__spacer"></div>
+
+      <button class="btn-logout" id="btnLogout">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </button>
+    </nav>
+  </aside>
+
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ===================== CONTENT (70%) ===================== -->
+  <main class="content">
+    <div class="content__topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu">
+        <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar__title" id="topbarTitle">E-Gyan Skill Development</div>
+    </div>
+
+    <div class="content__body" id="contentBody">
+      <div class="welcome" id="welcome">
+        <img class="welcome__logo" alt="Logo"
+             src="https://lh3.googleusercontent.com/d/1siUly_xzPmq3H1ddt7-7KDTu8F4e_bnL"
+             onerror="this.style.display='none'" />
+        <h1>Welcome to E-Gyan Skill Development</h1>
+        <p>Learn computer skills with expert guidance. Login to access your profile, tests, results and certificates.</p>
+        <div class="welcome__badges">
+          <span class="badge">💻 Computer Classes</span>
+          <span class="badge">📜 Certification</span>
+          <span class="badge">📊 Test &amp; Results</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ==========================================================================
+   E-GYAN SKILL DEVELOPMENT — APP LOGIC
+   Enhanced: 24-hour persistent login session
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------- CONFIG ---------- */
+  const SCRIPT_URL      = 'https://script.google.com/macros/s/AKfycbzpL75gSWIv6RmOjK1ZVEtersbpemKpGpfzPFM9NG_deqXCmYBOunsAVJZoRiEHSnlM/exec';
+  const SPREADSHEET_ID  = '16H_peidQ3ejAn9_Jce42ouxN2YMSxGzmqr6tLoUMvRk';
+  const SHEET_NAME      = 'Account';
+
+  const CACHE_KEY       = 'egyan_accounts_v1';
+  const CACHE_TTL_MS    = 5 * 60 * 1000;
+  const REFRESH_INTERVAL_MS = 60 * 1000;
+  const SESSION_KEY     = 'egyan_session_v1';
+
+  /* 🔥 24-HOUR LOGIN SESSION */
+  const SESSION_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+  /* ---------- DOM ---------- */
+  const $ = (id) => document.getElementById(id);
+  const sidebar    = $('sidebar');
+  const overlay    = $('overlay');
+  const menuBtn    = $('menuBtn');
+  const contentBody= $('contentBody');
+  const topbarTitle= $('topbarTitle');
+  const userChip   = $('userChip');
+  const userNameEl = $('userName');
+  const userCoursesEl = $('userCourses');
+  const userAvatar = $('userAvatar');
+  const btnLogin   = $('btnLogin');
+  const btnLogout  = $('btnLogout');
+  const welcome    = $('welcome');
+
+  /* ---------- STATE ---------- */
+  let accounts = [];
+  let session  = null;   // { email, name, loginAt, expiresAt }
+  let courses  = [];     // all course rows for logged-in email
+  let currentView = null;
+  let sessionExpiryTimer = null;
+
+  /* ---------- UTILITIES ---------- */
+  const normalize = (s) => (s == null ? '' : String(s)).trim().toLowerCase();
+  const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+
+  function pickColumn(row, candidates) {
+    if (!row) return '';
+    const keys = Object.keys(row);
+    for (const cand of candidates) {
+      const target = normalize(cand);
+      const hit = keys.find(k => normalize(k) === target);
+      if (hit !== undefined && row[hit] !== undefined && row[hit] !== '') return row[hit];
+    }
+    return '';
+  }
+
+  function driveThumbUrl(link) {
+    if (!link) return '';
+    const m = String(link).match(/[-\w]{25,}/);
+    return m ? 'https://lh3.googleusercontent.com/d/' + m[0] : '';
+  }
+
+  function showAlert(container, type, msg) {
+    const el = container.querySelector('.alert');
+    if (!el) return;
+    el.className = 'alert show ' + (type === 'ok' ? 'ok' : 'err');
+    el.innerHTML = (type === 'ok'
+      ? '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>'
+      : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>')
+      + '<span>' + escapeHtml(msg) + '</span>';
+  }
+  function hideAlert(container) {
+    const el = container.querySelector('.alert');
+    if (el) el.className = 'alert';
+  }
+
+  /* ==========================================================================
+     24-HOUR SESSION HELPERS
+     ========================================================================== */
+  function isSessionValid(s) {
+    if (!s || !s.email) return false;
+    // Accept legacy sessions that had no expiresAt — stamp them now
+    if (!s.expiresAt) {
+      const now = Date.now();
+      s.loginAt   = s.loginAt || now;
+      s.expiresAt = s.loginAt + SESSION_DURATION_MS;
+      return true;
+    }
+    return Date.now() < s.expiresAt;
+  }
+
+  function msUntilExpiry(s) {
+    if (!s || !s.expiresAt) return 0;
+    return Math.max(0, s.expiresAt - Date.now());
+  }
+
+  /** Schedule an auto-logout when the 24h window ends. */
+  function scheduleSessionExpiry() {
+    if (sessionExpiryTimer) { clearTimeout(sessionExpiryTimer); sessionExpiryTimer = null; }
+    if (!session) return;
+    const ms = msUntilExpiry(session);
+    if (ms <= 0) { handleSessionExpired(); return; }
+    // setTimeout max is ~24.8 days; 24h fits fine
+    sessionExpiryTimer = setTimeout(handleSessionExpired, ms + 250);
+  }
+
+  function handleSessionExpired() {
+    clearSession();
+    renderUserChip();
+    showWelcome();
+    // Only surface the login form if the user isn't already there
+    if (currentView !== 'login') {
+      renderLogin({ message: 'Your session has expired after 24 hours. Please login again.' });
+    } else {
+      const card = contentBody.querySelector('.card');
+      if (card) showAlert(card, 'err', 'Your session has expired after 24 hours. Please login again.');
+    }
+  }
+
+  /* ==========================================================================
+     DATA LAYER
+     ========================================================================== */
+  function readCache() {
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (!obj || !obj.ts || !Array.isArray(obj.data)) return null;
+      return obj;
+    } catch (e) { return null; }
+  }
+
+  function writeCache(data) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (e) {}
+  }
+
+  function cacheFresh(c) { return c && (Date.now() - c.ts) < CACHE_TTL_MS; }
+
+  async function fetchAccountsFromServer() {
+    const url = SCRIPT_URL
+      + '?spreadsheetId=' + encodeURIComponent(SPREADSHEET_ID)
+      + '&sheetName='     + encodeURIComponent(SHEET_NAME)
+      + '&_=' + Date.now();
+    const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+    if (!res.ok) throw new Error('Network error: ' + res.status);
+    const json = await res.json();
+    if (json.status !== 'success') throw new Error(json.message || 'Server error');
+    if (!Array.isArray(json.data)) throw new Error('Invalid data format');
+    return json.data;
+  }
+
+  let accountsReady = false;
+  let accountsReadyResolvers = [];
+  function markAccountsReady() {
+    accountsReady = true;
+    accountsReadyResolvers.forEach(r => r());
+    accountsReadyResolvers = [];
+  }
+  function waitForAccounts() {
+    if (accountsReady) return Promise.resolve();
+    return new Promise(r => accountsReadyResolvers.push(r));
+  }
+
+  async function loadAccounts({ force = false, silent = false } = {}) {
+    const cache = readCache();
+    if (cache && !force) {
+      accounts = cache.data;
+      markAccountsReady();
+      if (!cacheFresh(cache)) refreshAccounts(true).catch(() => {});
+      return accounts;
+    }
+    try {
+      const data = await fetchAccountsFromServer();
+      accounts = data;
+      writeCache(data);
+      markAccountsReady();
+      return accounts;
+    } catch (err) {
+      if (cache) {
+        accounts = cache.data;
+        markAccountsReady();
+        return accounts;
+      }
+      if (!silent) console.warn('Account load failed:', err);
+      markAccountsReady();
+      throw err;
+    }
+  }
+
+  let lastSignature = '';
+  function signatureOf(rows) {
+    if (!rows || !rows.length) return '0';
+    const first = rows[0] || {};
+    const last  = rows[rows.length - 1] || {};
+    return rows.length + '|' + (first['Email Id'] || '') + '|' + (last['Email Id'] || '');
+  }
+
+  async function refreshAccounts(silent = true) {
+    try {
+      const data = await fetchAccountsFromServer();
+      const sig = signatureOf(data);
+      const changed = sig !== lastSignature && lastSignature !== '';
+      accounts = data;
+      writeCache(data);
+      lastSignature = sig;
+      if (changed && session) {
+        const freshCourses = findAllForEmail(session.email).map(toCourse);
+        const prevSig = JSON.stringify(courses);
+        courses = freshCourses;
+        if (JSON.stringify(courses) !== prevSig) {
+          syncSessionFromCourses();
+          renderUserChip();
+          if (currentView === 'profile') renderProfile();
+        }
+      }
+      return true;
+    } catch (e) {
+      if (!silent) console.warn('Refresh failed:', e);
+      return false;
+    }
+  }
+
+  function findAllForEmail(email) {
+    const target = normalize(email);
+    return accounts.filter(r => normalize(r['Email Id']) === target);
+  }
+
+  function toCourse(row) {
+    return {
+      srNo:   pickColumn(row, ['Sr. No', 'Sr No', 'SrNo', 'Serial No', 'S.No']),
+      name:   String(pickColumn(row, ['Student Name', 'Name']) || '').trim(),
+      email:  String(pickColumn(row, ['Email Id', 'Email', 'Email ID', 'Login Id']) || '').trim(),
+      course: String(pickColumn(row, ['Course Name', 'Course']) || '').trim(),
+      amount: pickColumn(row, ['Amount', 'Fees', 'Fee', 'Exam Fees']),
+      status: pickColumn(row, ['Status', 'Fees Status', 'Payment Status'])
+    };
+  }
+
+  function buildSessionFromCourses(list) {
+    const first = list[0] || {};
+    return {
+      email: String(first.email || '').trim(),
+      name:  String(first.name  || '').trim()
+    };
+  }
+
+  /** Re-sync name/email from courses WITHOUT touching the login timestamp. */
+  function syncSessionFromCourses() {
+    if (!courses.length || !session) return;
+    const next = buildSessionFromCourses(courses);
+    session.email = next.email || session.email;
+    session.name  = next.name  || session.name;
+    persistSession();
+  }
+
+  /** Persist with the 24h timestamps preserved. */
+  function persistSession() {
+    if (!session) return;
+    if (!session.loginAt)   session.loginAt   = Date.now();
+    if (!session.expiresAt) session.expiresAt = session.loginAt + SESSION_DURATION_MS;
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+  }
+
+  function clearSession() {
+    session = null;
+    courses = [];
+    if (sessionExpiryTimer) { clearTimeout(sessionExpiryTimer); sessionExpiryTimer = null; }
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  function restoreSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      if (!s || !s.email) return;
+
+      // Stamp legacy sessions (no expiresAt) so they get 24h from now
+      if (!s.expiresAt) {
+        const now = Date.now();
+        s.loginAt   = now;
+        s.expiresAt = now + SESSION_DURATION_MS;
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {}
+      }
+
+      if (Date.now() < s.expiresAt) {
+        session = s;
+      } else {
+        // Expired — clear it
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+        session = null;
+      }
+    } catch (e) {}
+  }
+
+  /* ==========================================================================
+     SIDEBAR / MOBILE GESTURES
+     ========================================================================== */
+  function openSidebar()  { sidebar.classList.add('open');  overlay.classList.add('show'); }
+  function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('show'); }
+  function toggleSidebar() { sidebar.classList.contains('open') ? closeSidebar() : openSidebar(); }
+
+  menuBtn.addEventListener('click', toggleSidebar);
+  overlay.addEventListener('click', closeSidebar);
+
+  let touchStartX = 0, touchStartY = 0, touchActive = false;
+  const EDGE = 28;
+
+  document.addEventListener('touchstart', (e) => {
+    if (window.innerWidth > 860) return;
+    const t = e.touches[0];
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+    touchActive = true;
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    if (!touchActive || window.innerWidth > 860) return;
+    touchActive = false;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStartX;
+    const dy = Math.abs(t.clientY - touchStartY);
+    if (dy > 60) return;
+    if (dx > 60 && touchStartX <= EDGE) openSidebar();
+    else if (dx < -60 && sidebar.classList.contains('open')) closeSidebar();
+  }, { passive: true });
+
+  /* ==========================================================================
+     THEME
+     ========================================================================== */
+  const themePref = () => localStorage.getItem('egyan_theme') || 'system';
+  function applyTheme(pref) {
+    const dark = pref === 'dark' ||
+      (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme-pref', pref);
+    localStorage.setItem('egyan_theme', pref);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#0b0d12' : '#4f46e5');
+  }
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (themePref() === 'system') applyTheme('system');
+  });
+
+  /* ==========================================================================
+     NAVIGATION
+     ========================================================================== */
+  const VIEWS = {
+    profile:     { title: 'Profile',          file: 'Profile.html' },
+    registration:{ title: 'Our Registration', file: 'Registration.html' },
+    test:        { title: 'Test',             file: 'Test.html' },
+    result:      { title: 'Result',           file: 'Result.html' },
+    certificate: { title: 'Certificate',      file: 'Certificate.html' },
+    about:       { title: 'About Us',         file: 'About.html' },
+    settings:    { title: 'Setting',          file: null }
+  };
+
+  function setActiveNav(view) {
+    document.querySelectorAll('.nav__btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.view === view);
+    });
+  }
+  function setTopbarTitle(text) { topbarTitle.textContent = text || 'E-Gyan Skill Development'; }
+
+  function showWelcome() {
+    currentView = null;
+    setActiveNav(null);
+    setTopbarTitle('E-Gyan Skill Development');
+    contentBody.innerHTML = '';
+    contentBody.appendChild(welcome);
+  }
+
+  function navigate(view) {
+    const cfg = VIEWS[view];
+    if (!cfg) return;
+
+    // 🔥 Block protected views if the session is missing/expired
+    if (!session && view !== 'settings' && view !== 'about' && view !== 'registration') {
+      if (view === 'profile' || view === 'test' || view === 'result' || view === 'certificate') {
+        renderLogin({ message: 'Please login to access ' + cfg.title + '.' });
+        return;
+      }
+    }
+
+    currentView = view;
+    setActiveNav(view);
+    setTopbarTitle(cfg.title);
+    closeSidebar();
+
+    if (view === 'settings') { renderSettings(); return; }
+
+    if (cfg.file) {
+      window.location.href = cfg.file;
+    }
+  }
+
+  document.querySelectorAll('.nav__btn').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.view));
+  });
+
+  /* ==========================================================================
+     USER CHIP — MULTI-COURSE DISPLAY
+     ========================================================================== */
+  function renderUserChip() {
+    if (!session) {
+      userChip.classList.remove('show');
+      btnLogin.classList.remove('logged');
+      btnLogout.classList.remove('show');
+      return;
+    }
+
+    userNameEl.textContent = session.name || 'Student';
+    userAvatar.textContent = (session.name || 'S').trim().charAt(0).toUpperCase();
+
+    // De-duplicate course names
+    const seen = new Set();
+    const uniqueCourses = [];
+    courses.forEach(c => {
+      const key = normalize(c.course);
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      uniqueCourses.push(c.course);
+    });
+
+    const MAX_VISIBLE = 3;
+    const visible = uniqueCourses.slice(0, MAX_VISIBLE);
+    const extra   = uniqueCourses.length - visible.length;
+
+    userCoursesEl.innerHTML = '';
+    if (visible.length === 0) {
+      const ph = document.createElement('span');
+      ph.className = 'course-pill';
+      ph.style.opacity = '.75';
+      ph.textContent = 'No course';
+      userCoursesEl.appendChild(ph);
+    } else {
+      visible.forEach(cName => {
+        const pill = document.createElement('span');
+        pill.className = 'course-pill';
+        pill.title = cName;
+        pill.innerHTML =
+          '<span class="course-pill__dot"></span>' +
+          '<span class="course-pill__text">' + escapeHtml(cName) + '</span>';
+        userCoursesEl.appendChild(pill);
+      });
+      if (extra > 0) {
+        const more = document.createElement('span');
+        more.className = 'course-pill course-pill__more';
+        more.textContent = '+' + extra + ' more';
+        more.title = uniqueCourses.slice(MAX_VISIBLE).join(', ');
+        userCoursesEl.appendChild(more);
+      }
+    }
+
+    userChip.classList.add('show');
+    btnLogin.classList.add('logged');
+    btnLogout.classList.add('show');
+  }
+
+  /* ==========================================================================
+     LOGIN
+     ========================================================================== */
+  btnLogin.addEventListener('click', () => { closeSidebar(); renderLogin(); });
+
+  function renderLogin(opts = {}) {
+    currentView = 'login';
+    setTopbarTitle('Login');
+    contentBody.innerHTML = '';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'view';
+    wrap.innerHTML = `
+      <div class="card">
+        <h2>Welcome Back 👋</h2>
+        <p class="sub">Login with the Email ID and Password registered with E-Gyan Skill Development. Your login stays active for <strong>24 hours</strong>.</p>
+        <div class="alert"></div>
+        <form id="loginForm" autocomplete="on">
+          <div class="field">
+            <label for="email">Email ID</label>
+            <div class="input-wrap">
+              <svg class="lead" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              <input class="input" id="email" type="email" placeholder="you@example.com" required autocomplete="username" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-wrap has-toggle">
+              <svg class="lead" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input class="input" id="password" type="password" placeholder="Enter password" required autocomplete="current-password" />
+              <button type="button" class="toggle-pw" id="togglePw" aria-label="Show password">
+                <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <button class="btn-primary" id="submitBtn" type="submit">
+            <span class="spinner"></span>
+            <span class="btn-label">Login</span>
+          </button>
+        </form>
+      </div>
+    `;
+    contentBody.appendChild(wrap);
+
+    if (opts.message) showAlert(wrap, 'err', opts.message);
+
+    const pw = wrap.querySelector('#password');
+    const toggle = wrap.querySelector('#togglePw');
+    toggle.addEventListener('click', () => {
+      const show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password';
+      toggle.classList.toggle('on', show);
+      toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+
+    const form = wrap.querySelector('#loginForm');
+    const btn  = wrap.querySelector('#submitBtn');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert(wrap);
+      const email = wrap.querySelector('#email').value.trim();
+      const pass  = pw.value;
+      if (!email || !pass) { showAlert(wrap, 'err', 'Please enter Email ID and Password.'); return; }
+
+      btn.classList.add('loading'); btn.disabled = true;
+
+      try {
+        await waitForAccounts();
+        if (!accounts.length) await loadAccounts({ force: true });
+
+        const rows = findAllForEmail(email);
+        if (!rows.length) {
+          showAlert(wrap, 'err', 'No account found with this Email ID.');
+          return;
+        }
+        const passOk = rows.some(r => String(pickColumn(r, ['Password']) || '').trim() === pass.trim());
+        if (!passOk) {
+          showAlert(wrap, 'err', 'Incorrect password. Please try again.');
+          return;
+        }
+
+        // 🔥 Create a fresh 24-hour session
+        courses = rows.map(toCourse);
+        const base = buildSessionFromCourses(courses);
+        const now  = Date.now();
+        session = {
+          email:     base.email,
+          name:      base.name,
+          loginAt:   now,
+          expiresAt: now + SESSION_DURATION_MS
+        };
+        persistSession();
+        scheduleSessionExpiry();
+
+        renderUserChip();
+        showAlert(wrap, 'ok', 'Login successful. Redirecting…');
+        setTimeout(() => { navigate('profile'); }, 650);
+
+      } catch (err) {
+        showAlert(wrap, 'err', 'Unable to verify right now. Check your connection and try again.');
+        console.error(err);
+      } finally {
+        btn.classList.remove('loading'); btn.disabled = false;
+      }
+    });
+  }
+
+  /* ==========================================================================
+     LOGOUT
+     ========================================================================== */
+  btnLogout.addEventListener('click', () => {
+    clearSession();
+    renderUserChip();
+    closeSidebar();
+    showWelcome();
+    renderLogin({ message: 'You have been logged out.' });
+  });
+
+  /* ==========================================================================
+     VIEW RENDERERS
+     ========================================================================== */
+  function renderProfile() {
+    if (!session) { renderLogin({ message: 'Please login to view your profile.' }); return; }
+    currentView = 'profile';
+    setActiveNav('profile');
+    setTopbarTitle('Profile');
+    contentBody.innerHTML = '';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'view';
+
+    const seen = new Set();
+    const unique = [];
+    courses.forEach(c => {
+      const key = normalize(c.course);
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      unique.push(c.course);
+    });
+
+    const remaining = msUntilExpiry(session);
+    const hoursLeft = Math.max(0, Math.floor(remaining / 3600000));
+    const minsLeft  = Math.max(0, Math.floor((remaining % 3600000) / 60000));
+
+    wrap.innerHTML = `
+      <div class="card">
+        <h2>My Profile</h2>
+        <p class="sub">Your registered details from E-Gyan Skill Development.</p>
+        <div class="info-grid">
+          <div class="info-row">
+            <div class="info-row__icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+            <div><div class="info-row__label">Student Name</div><div class="info-row__val">${escapeHtml(session.name || '—')}</div></div>
+          </div>
+          <div class="info-row">
+            <div class="info-row__icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+            <div><div class="info-row__label">Email ID</div><div class="info-row__val">${escapeHtml(session.email || '—')}</div></div>
+          </div>
+          <div class="info-row">
+            <div class="info-row__icon"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+            <div>
+              <div class="info-row__label">Course${unique.length > 1 ? 's' : ''} (${unique.length})</div>
+              <div class="info-row__val">${unique.length ? unique.map(escapeHtml).join(' • ') : '—'}</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-row__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div><div class="info-row__label">Session Active</div><div class="info-row__val">${hoursLeft}h ${minsLeft}m remaining</div></div>
+          </div>
+        </div>
+      </div>
+    `;
+    contentBody.appendChild(wrap);
+  }
+
+  function renderSettings() {
+    currentView = 'settings';
+    setActiveNav('settings');
+    setTopbarTitle('Setting');
+    contentBody.innerHTML = '';
+
+    const pref = themePref();
+    const wrap = document.createElement('div');
+    wrap.className = 'view';
+    wrap.innerHTML = `
+      <div class="card">
+        <h2>Appearance</h2>
+        <p class="sub">Choose how E-Gyan looks on this device. Default follows your system setting.</p>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-row__title">Theme Mode</div>
+            <div class="setting-row__desc">System, Light or Dark</div>
+          </div>
+        </div>
+
+        <div class="seg" id="themeSeg">
+          <button data-pref="system" class="${pref==='system'?'active':''}">System</button>
+          <button data-pref="light"  class="${pref==='light' ?'active':''}">Light</button>
+          <button data-pref="dark"   class="${pref==='dark'  ?'active':''}">Dark</button>
+        </div>
+
+        <div class="setting-row" style="margin-top:18px">
+          <div>
+            <div class="setting-row__title">Dark Mode</div>
+            <div class="setting-row__desc">Quick toggle (overrides System)</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="darkToggle" ${document.documentElement.getAttribute('data-theme')==='dark'?'checked':''} />
+            <span class="switch__track"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-row__title">Data Refresh</div>
+            <div class="setting-row__desc">Clear cached account data</div>
+          </div>
+          <button id="clearCacheBtn" class="seg" style="padding:0;border:none;background:none">
+            <span style="padding:9px 16px;border-radius:10px;border:1.5px solid var(--border);font-size:13px;font-weight:700;color:var(--text)">Clear Cache</span>
+          </button>
+        </div>
+      </div>
+    `;
+    contentBody.appendChild(wrap);
+
+    wrap.querySelector('#themeSeg').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pref]');
+      if (!btn) return;
+      applyTheme(btn.dataset.pref);
+      wrap.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('active', b === btn));
+      const dt = wrap.querySelector('#darkToggle');
+      dt.checked = document.documentElement.getAttribute('data-theme') === 'dark';
+    });
+
+    wrap.querySelector('#darkToggle').addEventListener('change', (e) => {
+      const pref2 = e.target.checked ? 'dark' : 'light';
+      applyTheme(pref2);
+      wrap.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('active', b.dataset.pref === pref2));
+    });
+
+    wrap.querySelector('#clearCacheBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(CACHE_KEY); } catch (e) {}
+      loadAccounts({ force: true }).catch(()=>{});
+      showAlert(wrap, 'ok', 'Cache cleared. Fresh data will load shortly.');
+    });
+  }
+
+  /* ==========================================================================
+     BOOT
+     ========================================================================== */
+  async function boot() {
+    applyTheme(themePref());
+    restoreSession();
+
+    if (session) {
+      try {
+        await loadAccounts({ silent: true });
+        const rows = findAllForEmail(session.email);
+        if (rows.length) {
+          courses = rows.map(toCourse);
+          syncSessionFromCourses();
+        }
+      } catch (e) { /* offline */ }
+    } else {
+      loadAccounts({ silent: true }).catch(() => {});
+    }
+
+    renderUserChip();
+
+    // 🔥 If a valid session was restored, skip the login gate and go straight in
+    if (session) {
+      // Show welcome (user can click Profile). Or auto-open profile:
+      showWelcome();
+      scheduleSessionExpiry();
+    } else {
+      showWelcome();
+    }
+
+    if (accounts.length) lastSignature = signatureOf(accounts);
+
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        refreshAccounts(true);
+        checkSessionStillValid();
+      }
+    }, REFRESH_INTERVAL_MS);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        refreshAccounts(true);
+        checkSessionStillValid();
+      }
+    });
+
+    // Re-check on focus too (covers sleep/wake)
+    window.addEventListener('focus', checkSessionStillValid);
+  }
+
+  /** 🔥 Called on every tick — logs out if 24h elapsed. */
+  function checkSessionStillValid() {
+    if (!session) return;
+    if (Date.now() >= session.expiresAt) {
+      handleSessionExpired();
+    }
+  }
+
+  // expose a tiny API for child pages
+  window.EGyan = {
+    getSession: () => session,
+    getCourses: () => courses.slice(),
+    getAccounts: () => accounts,
+    refresh: () => refreshAccounts(false),
+    driveThumbUrl,
+    sessionRemainingMs: () => session ? msUntilExpiry(session) : 0
+  };
+
+  boot();
+})();
+</script>
+</body>
+</html>
