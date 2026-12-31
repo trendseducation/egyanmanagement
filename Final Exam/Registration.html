@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0" />
+<meta name="theme-color" content="#4f46e5" />
+<title>Our Registration — E-Gyan Skill Development</title>
+
+<!-- ===================== THEME (before paint, follows index.html) ===================== -->
+<script>
+  (function () {
+    const saved = localStorage.getItem('egyan_theme') || 'system';
+    const dark = saved === 'dark' ||
+      (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme-pref', saved);
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* ===================== TOKENS ===================== */
+:root{
+  --brand:#4f46e5; --brand-2:#7c3aed; --brand-soft:#eef2ff;
+  --bg:#f5f6fa; --surface:#ffffff; --surface-2:#f8f9fc;
+  --text:#111827; --muted:#6b7280; --border:#e5e7eb;
+  --shadow:0 8px 30px rgba(17,24,39,.08);
+  --shadow-lg:0 18px 50px rgba(17,24,39,.14);
+  --ok:#16a34a; --ok-soft:rgba(22,163,74,.12);
+  --err:#dc2626; --err-soft:rgba(220,38,38,.12);
+  --warn:#d97706; --warn-soft:rgba(217,119,6,.12);
+  --gold:#d4a017; --gold-soft:rgba(212,160,23,.12);
+  --radius:16px; --t:.28s cubic-bezier(.4,0,.2,1);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+[data-theme="dark"]{
+  --brand:#818cf8; --brand-2:#a78bfa; --brand-soft:#1e1b4b;
+  --bg:#0b0d12; --surface:#141821; --surface-2:#1b2130;
+  --text:#e5e7eb; --muted:#9ca3af; --border:#2a3142;
+  --shadow:0 8px 30px rgba(0,0,0,.5);
+  --shadow-lg:0 18px 50px rgba(0,0,0,.65);
+  --ok:#4ade80; --ok-soft:rgba(74,222,128,.14);
+  --err:#f87171; --err-soft:rgba(248,113,113,.14);
+  --warn:#fbbf24; --warn-soft:rgba(251,191,36,.14);
+  --gold:#facc15; --gold-soft:rgba(250,204,21,.12);
+}
+
+/* ===================== RESET ===================== */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Inter',system-ui,-apple-system,Roboto,'Segoe UI',sans-serif;
+  background:var(--bg); color:var(--text);
+  transition:background var(--t),color var(--t);
+  overflow-x:hidden; font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--brand);color:#fff}
+
+/* ===================== HIDE SCROLLBARS ===================== */
+html, body, .page, .topbar {
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar,
+.page::-webkit-scrollbar, .topbar::-webkit-scrollbar {
+  display: none; width: 0; height: 0;
+}
+
+/* ===================== TOPBAR ===================== */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;padding-top:calc(12px + var(--safe-top));
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+.back-btn{
+  width:42px;height:42px;border-radius:11px;
+  display:grid;place-items:center;background:var(--surface-2);
+  transition:background var(--t),transform .15s;flex:0 0 auto;
+}
+.back-btn:hover{background:var(--brand-soft)}
+.back-btn:active{transform:scale(.95)}
+.back-btn svg{width:21px;height:21px;stroke:var(--text);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.topbar__title{font-size:15.5px;font-weight:800;flex:1;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__logo{
+  width:38px;height:38px;border-radius:11px;object-fit:cover;
+  border:1px solid var(--border);background:var(--brand-soft);flex:0 0 auto;
+}
+
+/* ===================== PAGE ===================== */
+.page{
+  max-width:1000px;margin:0 auto;
+  padding:24px 18px 60px;
+  animation:fadeUp .5s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glowPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(79,70,229,.35)}
+  50%{box-shadow:0 0 0 12px rgba(79,70,229,0)}
+}
+
+/* ===================== HERO ===================== */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  color:#fff;border-radius:24px;
+  padding:34px 26px 30px;
+  box-shadow:0 20px 50px -12px rgba(79,70,229,.5);
+  margin-bottom:20px;
+  text-align:center;
+}
+.hero::before{
+  content:"";position:absolute;right:-80px;top:-80px;
+  width:260px;height:260px;border-radius:50%;
+  background:rgba(255,255,255,.12);
+}
+.hero::after{
+  content:"";position:absolute;left:-60px;bottom:-100px;
+  width:200px;height:200px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+}
+.hero__logo-wrap{
+  position:relative;z-index:1;
+  width:88px;height:88px;border-radius:50%;
+  margin:0 auto 16px;
+  background:rgba(255,255,255,.2);
+  border:2px solid rgba(255,255,255,.4);
+  display:grid;place-items:center;
+  padding:8px;
+  box-shadow:0 10px 26px rgba(0,0,0,.25);
+  animation:glowPulse 3s ease-in-out infinite;
+}
+.hero__logo{
+  width:100%;height:100%;border-radius:50%;object-fit:cover;
+  background:#fff;
+}
+.hero__title{
+  position:relative;z-index:1;
+  font-size:clamp(1.45rem,4vw,2.1rem);
+  font-weight:900;letter-spacing:-.5px;line-height:1.15;
+  margin-bottom:8px;
+  text-shadow:0 2px 12px rgba(0,0,0,.15);
+}
+.hero__subtitle{
+  position:relative;z-index:1;
+  font-size:clamp(.85rem,1.6vw,1rem);
+  font-weight:600;opacity:.95;line-height:1.55;
+  max-width:600px;margin:0 auto;
+}
+.hero__badge{
+  position:relative;z-index:1;
+  display:inline-flex;align-items:center;gap:8px;
+  margin-top:16px;padding:8px 16px;border-radius:99px;
+  background:rgba(255,255,255,.2);
+  border:1px solid rgba(255,255,255,.3);
+  font-size:12px;font-weight:800;letter-spacing:.4px;
+  text-transform:uppercase;
+  backdrop-filter:blur(6px);
+}
+.hero__badge svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===================== SECTION HEADING ===================== */
+.section-title{
+  display:flex;align-items:center;gap:10px;
+  margin:24px 4px 14px;
+  font-size:13px;font-weight:900;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.9px;
+}
+.section-title__icon{
+  width:28px;height:28px;border-radius:9px;
+  background:var(--brand-soft);color:var(--brand);
+  display:grid;place-items:center;flex:0 0 auto;
+}
+.section-title__icon svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===================== FEATURE CARDS (4 items) ===================== */
+.features{
+  display:grid;gap:14px;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  margin-bottom:20px;
+}
+.feature{
+  position:relative;overflow:hidden;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px 20px;
+  box-shadow:var(--shadow);
+  text-align:center;
+  transition:transform .2s,box-shadow var(--t),border-color var(--t);
+}
+.feature:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-lg);
+  border-color:var(--brand);
+}
+.feature::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--brand),var(--brand-2));
+  opacity:0;transition:opacity var(--t);
+}
+.feature:hover::before{opacity:1}
+.feature__icon{
+  width:60px;height:60px;border-radius:16px;margin:0 auto 14px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--brand-soft),rgba(124,58,237,.08));
+  color:var(--brand);
+  box-shadow:0 8px 22px -8px rgba(79,70,229,.4);
+  transition:transform .25s;
+}
+.feature:hover .feature__icon{transform:scale(1.08) rotate(-3deg)}
+.feature__icon svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.feature__title{
+  font-size:14.5px;font-weight:800;color:var(--text);
+  letter-spacing:-.2px;line-height:1.3;
+}
+.feature__desc{
+  font-size:12.5px;color:var(--muted);font-weight:600;
+  margin-top:6px;line-height:1.5;
+}
+
+/* ===================== INFO CARDS ===================== */
+.info-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px;
+  box-shadow:var(--shadow);
+  margin-bottom:14px;
+  position:relative;overflow:hidden;
+  transition:transform .18s,box-shadow var(--t);
+}
+.info-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.info-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--brand),var(--brand-2));
+}
+.info-card__head{
+  display:flex;align-items:center;gap:12px;margin-bottom:12px;
+}
+.info-card__icon{
+  width:44px;height:44px;border-radius:12px;flex:0 0 auto;
+  display:grid;place-items:center;
+  background:var(--brand-soft);color:var(--brand);
+}
+.info-card__icon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.info-card__label{
+  font-size:10.5px;font-weight:900;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.7px;margin-bottom:2px;
+}
+.info-card__title{
+  font-size:16px;font-weight:900;letter-spacing:-.3px;
+  line-height:1.25;color:var(--text);
+}
+.info-card__body{
+  font-size:13.5px;font-weight:600;line-height:1.65;
+  color:var(--text);padding-left:56px;
+}
+.info-card__body strong{color:var(--brand);font-weight:800}
+
+/* registration number highlight */
+.reg-no{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:11px 16px;border-radius:12px;
+  background:linear-gradient(135deg,var(--gold-soft),rgba(250,204,21,.06));
+  border:1.5px solid var(--gold);
+  color:var(--gold);
+  font-size:16px;font-weight:900;letter-spacing:1.5px;
+  font-family:'Courier New',monospace;
+  margin-top:6px;
+}
+.reg-no svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+
+/* ===================== AFFILIATION CARD ===================== */
+.affiliation{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  color:#fff;border-radius:var(--radius);
+  padding:26px 22px;
+  box-shadow:0 18px 44px -12px rgba(79,70,229,.5);
+  margin-bottom:14px;
+  text-align:center;
+}
+.affiliation::before{
+  content:"";position:absolute;right:-50px;top:-50px;
+  width:160px;height:160px;border-radius:50%;
+  background:rgba(255,255,255,.12);
+}
+.affiliation__label{
+  position:relative;z-index:1;
+  font-size:11px;font-weight:900;letter-spacing:.8px;
+  text-transform:uppercase;opacity:.9;margin-bottom:10px;
+}
+.affiliation__name{
+  position:relative;z-index:1;
+  font-size:clamp(1.05rem,2.4vw,1.35rem);
+  font-weight:900;letter-spacing:-.3px;line-height:1.3;
+  text-shadow:0 2px 10px rgba(0,0,0,.15);
+}
+.affiliation__icon{
+  position:relative;z-index:1;
+  width:56px;height:56px;border-radius:16px;margin:0 auto 14px;
+  background:rgba(255,255,255,.2);
+  border:1px solid rgba(255,255,255,.3);
+  display:grid;place-items:center;
+  backdrop-filter:blur(6px);
+}
+.affiliation__icon svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===================== GOVERNMENT REGISTRATION CARD ===================== */
+.govt-card{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--radius);padding:24px 22px;
+  box-shadow:var(--shadow);
+  margin-bottom:14px;
+  position:relative;overflow:hidden;
+}
+.govt-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+  background:linear-gradient(180deg,#16a34a,#14b8a6,#0ea5e9);
+}
+.govt-card__head{
+  display:flex;align-items:center;gap:12px;margin-bottom:16px;
+}
+.govt-card__icon{
+  width:48px;height:48px;border-radius:13px;flex:0 0 auto;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--ok-soft),rgba(20,184,166,.12));
+  color:var(--ok);
+  box-shadow:0 8px 20px -8px rgba(22,163,74,.4);
+}
+.govt-card__icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.govt-card__title{
+  font-size:15px;font-weight:900;color:var(--text);
+  letter-spacing:-.2px;line-height:1.25;
+}
+.govt-card__sub{
+  font-size:11px;font-weight:800;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.6px;margin-top:2px;
+}
+.govt-list{
+  display:grid;gap:10px;list-style:none;
+}
+.govt-list li{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:12px 14px;border-radius:12px;
+  background:var(--surface-2);border:1px solid var(--border);
+  font-size:13.5px;font-weight:700;line-height:1.5;
+  color:var(--text);
+  transition:transform .15s,border-color var(--t);
+}
+.govt-list li:hover{transform:translateX(3px);border-color:var(--ok)}
+.govt-list li::before{
+  content:"";width:22px;height:22px;min-width:22px;border-radius:50%;
+  background:var(--ok-soft);color:var(--ok);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:900;margin-top:1px;flex:0 0 auto;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316a34a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+  background-size:13px;background-repeat:no-repeat;background-position:center;
+}
+[data-theme="dark"] .govt-list li::before{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+}
+
+/* ===================== COURSES CARD ===================== */
+.courses-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:24px 22px;
+  box-shadow:var(--shadow);
+  margin-bottom:14px;
+  text-align:center;
+}
+.courses-card__icon{
+  width:56px;height:56px;border-radius:16px;margin:0 auto 14px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--brand-soft),rgba(124,58,237,.08));
+  color:var(--brand);
+  box-shadow:0 8px 22px -8px rgba(79,70,229,.4);
+}
+.courses-card__icon svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.courses-card__title{
+  font-size:18px;font-weight:900;letter-spacing:-.3px;
+  margin-bottom:8px;
+}
+.courses-card__desc{
+  font-size:13.5px;color:var(--muted);font-weight:600;
+  line-height:1.6;max-width:520px;margin:0 auto 16px;
+}
+.course-chips{
+  display:flex;flex-wrap:wrap;gap:9px;justify-content:center;
+}
+.course-chip{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 15px;border-radius:99px;
+  background:var(--brand-soft);color:var(--brand);
+  border:1px solid rgba(79,70,229,.25);
+  font-size:12.5px;font-weight:800;
+  transition:transform .15s,box-shadow var(--t);
+}
+.course-chip:hover{transform:translateY(-2px);box-shadow:0 8px 18px -8px rgba(79,70,229,.5)}
+.course-chip svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===================== FOOTER ===================== */
+.footer{
+  text-align:center;
+  padding:24px 16px 8px;
+  color:var(--muted);
+  font-size:12.5px;font-weight:600;line-height:1.6;
+}
+.footer strong{color:var(--brand);font-weight:800}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width:860px){
+  .page{padding:20px 16px 50px}
+}
+@media (max-width:640px){
+  .page{padding:18px 14px 46px}
+  .hero{padding:28px 18px 24px;border-radius:20px}
+  .hero__logo-wrap{width:74px;height:74px}
+  .hero__title{font-size:1.4rem}
+  .features{grid-template-columns:1fr 1fr;gap:11px}
+  .feature{padding:18px 14px}
+  .feature__icon{width:52px;height:52px;border-radius:14px}
+  .feature__icon svg{width:24px;height:24px}
+  .feature__title{font-size:13px}
+  .feature__desc{font-size:11.5px}
+  .info-card{padding:18px}
+  .info-card__body{padding-left:0;margin-top:12px}
+  .info-card__head{margin-bottom:8px}
+  .affiliation{padding:22px 18px}
+  .govt-card{padding:18px}
+  .govt-list li{padding:11px 12px;font-size:12.5px;gap:10px}
+  .courses-card{padding:20px 16px}
+  .reg-no{font-size:14px;letter-spacing:1.2px;padding:10px 14px}
+  .section-title{font-size:12px;margin:20px 4px 12px}
+}
+@media (max-width:400px){
+  .features{grid-template-columns:1fr}
+  .hero__title{font-size:1.25rem}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== TOPBAR ===================== -->
+<header class="topbar">
+  <button class="back-btn" id="backBtn" aria-label="Back">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="topbar__title">Our Registration</div>
+  <img class="topbar__logo" alt="E-Gyan"
+       src="https://lh3.googleusercontent.com/d/1siUly_xzPmq3H1ddt7-7KDTu8F4e_bnL"
+       onerror="this.style.background='linear-gradient(135deg,#4f46e5,#7c3aed)';this.removeAttribute('src')" />
+</header>
+
+<!-- ===================== MAIN ===================== -->
+<main class="page">
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <div class="hero__logo-wrap">
+      <img class="hero__logo" alt="E-Gyan Logo"
+           src="https://lh3.googleusercontent.com/d/1siUly_xzPmq3H1ddt7-7KDTu8F4e_bnL"
+           onerror="this.style.background='#fff';this.removeAttribute('src')" />
+    </div>
+    <h1 class="hero__title">E-Gyan Skill Development</h1>
+    <p class="hero__subtitle">
+      Get Government-recognized certification and build a strong career with practical, job-ready computer skills.
+    </p>
+    <div class="hero__badge">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Government Recognised Certification
+    </div>
+  </section>
+
+  <!-- ===================== FEATURES ===================== -->
+  <div class="section-title">
+    <span class="section-title__icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    </span>
+    Why Choose Us
+  </div>
+
+  <section class="features">
+    <article class="feature">
+      <div class="feature__icon">
+        <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      </div>
+      <div class="feature__title">Quality Education</div>
+      <div class="feature__desc">Structured, up-to-date curriculum taught by experienced instructors.</div>
+    </article>
+
+    <article class="feature">
+      <div class="feature__icon">
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div class="feature__title">Skill Development</div>
+      <div class="feature__desc">Hands-on training that builds real, industry-ready skills.</div>
+    </article>
+
+    <article class="feature">
+      <div class="feature__icon">
+        <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg>
+      </div>
+      <div class="feature__title">Career Opportunities</div>
+      <div class="feature__desc">Unlock job opportunities with a recognized certification.</div>
+    </article>
+
+    <article class="feature">
+      <div class="feature__icon">
+        <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      </div>
+      <div class="feature__title">Practical Training</div>
+      <div class="feature__desc">Learn by doing — every course is built around real practice.</div>
+    </article>
+  </section>
+
+  <!-- ===================== AFFILIATION ===================== -->
+  <div class="section-title">
+    <span class="section-title__icon">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </span>
+    Affiliation
+  </div>
+
+  <section class="affiliation">
+    <div class="affiliation__icon">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+    </div>
+    <div class="affiliation__label">Affiliated By</div>
+    <div class="affiliation__name">SCHOOL EDGE LEARNING FOUNDATION</div>
+  </section>
+
+  <!-- ===================== REGISTRATION NUMBER ===================== -->
+  <section class="info-card">
+    <div class="info-card__head">
+      <div class="info-card__icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="17" y2="13"/><line x1="7" y1="17" x2="13" y2="17"/></svg>
+      </div>
+      <div>
+        <div class="info-card__label">Registration Number</div>
+        <div class="info-card__title">Institute Registration</div>
+      </div>
+    </div>
+    <div class="reg-no">
+      <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+      CSELF1951260489
+    </div>
+  </section>
+
+  <!-- ===================== GOVERNMENT REGISTRATIONS ===================== -->
+  <div class="section-title">
+    <span class="section-title__icon">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </span>
+    Government Registrations
+  </div>
+
+  <section class="govt-card">
+    <div class="govt-card__head">
+      <div class="govt-card__icon">
+        <svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg>
+      </div>
+      <div>
+        <div class="govt-card__title">Registered &amp; Recognised</div>
+        <div class="govt-card__sub">Multiple Government Bodies</div>
+      </div>
+    </div>
+
+    <ul class="govt-list">
+      <li>भारत सरकार के अधिनियम 1882 से पंजीकृत</li>
+      <li>Reg. Under T.R Act Section 60, Govt. of India</li>
+      <li>Reg. Under NCT &amp; Ministry of Labour, Govt. of India</li>
+      <li>Reg. Under NITI AAYOG, Govt. of India</li>
+    </ul>
+  </section>
+
+  <!-- ===================== COURSES ===================== -->
+  <div class="section-title">
+    <span class="section-title__icon">
+      <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    </span>
+    Courses We Offer
+  </div>
+
+  <section class="courses-card">
+    <div class="courses-card__icon">
+      <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    </div>
+    <div class="courses-card__title">We Provide Computer Courses</div>
+    <p class="courses-card__desc">
+      From absolute basics to advanced tools — choose the course that fits your goals and start building your career today.
+    </p>
+    <div class="course-chips">
+      <span class="course-chip">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        PC Operation (Basic)
+      </span>
+      <span class="course-chip">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        Tally
+      </span>
+      <span class="course-chip">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        Advance Excel
+      </span>
+      <span class="course-chip">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        MS Office
+      </span>
+      <span class="course-chip">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        Internet &amp; Email
+      </span>
+      <span class="course-chip">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        Typing &amp; Documentation
+      </span>
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <div class="footer">
+    <strong>E-Gyan Skill Development</strong> · Affiliated by SCHOOL EDGE LEARNING FOUNDATION<br>
+    Registration No: <strong>CSELF1951260489</strong>
+  </div>
+
+</main>
+
+<script>
+/* ==========================================================================
+   REGISTRATION PAGE — E-GYAN SKILL DEVELOPMENT
+   Public page (no login required)
+   Theme follows egyan_theme / system — no toggle
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const THEME_KEY = 'egyan_theme';
+  const backBtn = document.getElementById('backBtn');
+
+  /* ---------- THEME (read-only, follows index.html / system) ---------- */
+  function applyThemeFromPref() {
+    const saved = localStorage.getItem(THEME_KEY) || 'system';
+    const dark = saved === 'dark' ||
+      (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme-pref', saved);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#0b0d12' : '#4f46e5');
+  }
+  applyThemeFromPref();
+
+  // React to system theme changes while pref is "system"
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyThemeFromPref);
+
+  // React if index.html changes the pref in another tab
+  window.addEventListener('storage', (e) => {
+    if (e.key === THEME_KEY) applyThemeFromPref();
+  });
+
+  /* ---------- BACK BUTTON ---------- */
+  backBtn.addEventListener('click', () => {
+    if (history.length > 1) history.back();
+    else window.location.href = 'index.html';
+  });
+
+})();
+</script>
+</body>
+</html>

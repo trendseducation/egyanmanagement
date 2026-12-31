@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0" />
+<meta name="theme-color" content="#4f46e5" />
+<title>Certificate — E-Gyan Skill Development</title>
+
+<!-- ===================== THEME (before paint, follows index.html) ===================== -->
+<script>
+  (function () {
+    const saved = localStorage.getItem('egyan_theme') || 'system';
+    const dark = saved === 'dark' ||
+      (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme-pref', saved);
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<!-- PDF libraries (loaded lazily on first click) -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+/* ===================== TOKENS ===================== */
+:root{
+  --brand:#4f46e5; --brand-2:#7c3aed; --brand-soft:#eef2ff;
+  --bg:#f5f6fa; --surface:#ffffff; --surface-2:#f8f9fc;
+  --text:#111827; --muted:#6b7280; --border:#e5e7eb;
+  --shadow:0 8px 30px rgba(17,24,39,.08);
+  --shadow-lg:0 18px 50px rgba(17,24,39,.14);
+  --ok:#16a34a; --ok-soft:rgba(22,163,74,.12);
+  --err:#dc2626; --err-soft:rgba(220,38,38,.12);
+  --warn:#d97706; --warn-soft:rgba(217,119,6,.12);
+  --radius:16px; --t:.28s cubic-bezier(.4,0,.2,1);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+[data-theme="dark"]{
+  --brand:#818cf8; --brand-2:#a78bfa; --brand-soft:#1e1b4b;
+  --bg:#0b0d12; --surface:#141821; --surface-2:#1b2130;
+  --text:#e5e7eb; --muted:#9ca3af; --border:#2a3142;
+  --shadow:0 8px 30px rgba(0,0,0,.5);
+  --shadow-lg:0 18px 50px rgba(0,0,0,.65);
+  --ok:#4ade80; --ok-soft:rgba(74,222,128,.14);
+  --err:#f87171; --err-soft:rgba(248,113,113,.14);
+  --warn:#fbbf24; --warn-soft:rgba(251,191,36,.14);
+}
+
+/* ===================== RESET ===================== */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Inter',system-ui,-apple-system,Roboto,'Segoe UI',sans-serif;
+  background:var(--bg); color:var(--text);
+  transition:background var(--t),color var(--t);
+  overflow-x:hidden; font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--brand);color:#fff}
+
+/* ===================== HIDE SCROLLBARS ===================== */
+html, body, .page, .topbar, .cert-scroll, .selector-chips, .action-bar {
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar,
+.page::-webkit-scrollbar, .topbar::-webkit-scrollbar,
+.cert-scroll::-webkit-scrollbar, .selector-chips::-webkit-scrollbar,
+.action-bar::-webkit-scrollbar {
+  display: none; width: 0; height: 0;
+}
+
+/* ===================== TOPBAR ===================== */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;padding-top:calc(12px + var(--safe-top));
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+.back-btn{
+  width:42px;height:42px;border-radius:11px;
+  display:grid;place-items:center;background:var(--surface-2);
+  transition:background var(--t),transform .15s;flex:0 0 auto;
+}
+.back-btn:hover{background:var(--brand-soft)}
+.back-btn:active{transform:scale(.95)}
+.back-btn svg{width:21px;height:21px;stroke:var(--text);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.topbar__title{font-size:15.5px;font-weight:800;flex:1;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__logo{
+  width:38px;height:38px;border-radius:11px;object-fit:cover;
+  border:1px solid var(--border);background:var(--brand-soft);flex:0 0 auto;
+}
+
+/* ===================== PAGE ===================== */
+.page{max-width:1280px;margin:0 auto;padding:24px 18px 60px;animation:fadeUp .45s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===================== LOADER / GATE ===================== */
+.loader-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:70px 0;color:var(--muted);font-size:13.5px;font-weight:600}
+.loader{width:40px;height:40px;border-radius:50%;border:3.5px solid var(--border);border-top-color:var(--brand);animation:spin .8s linear infinite}
+.loader-sm{width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite;display:none}
+button.loading .loader-sm{display:inline-block}
+button.loading .btn-label{opacity:.75}
+
+.gate{min-height:calc(100vh - 70px);display:flex;align-items:center;justify-content:center;padding:26px}
+.gate__card{max-width:420px;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:30px 26px;box-shadow:var(--shadow-lg);text-align:center;animation:fadeUp .4s ease}
+.gate__icon{width:70px;height:70px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+.gate__icon svg{width:32px;height:32px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gate__card h1{font-size:20px;font-weight:800;margin-bottom:8px}
+.gate__card p{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:22px}
+.gate__btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  box-shadow:0 12px 28px rgba(79,70,229,.4);
+  transition:transform .15s,box-shadow var(--t);
+}
+.gate__btn:hover{transform:translateY(-2px)}
+.gate__btn:active{transform:scale(.98)}
+.gate__btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===================== COURSE SELECTOR ===================== */
+.selector-wrap{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.selector-label{
+  font-size:12px;font-weight:900;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.7px;white-space:nowrap;
+}
+.selector-chips{display:flex;gap:8px;flex-wrap:wrap;overflow-x:auto;padding-bottom:2px}
+.selector-chip{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 15px;border-radius:99px;
+  background:var(--surface);border:1.5px solid var(--border);
+  font-size:12.5px;font-weight:700;color:var(--muted);
+  transition:all var(--t);
+  white-space:nowrap;flex:0 0 auto;
+}
+.selector-chip:hover{border-color:var(--brand);color:var(--brand);transform:translateY(-1px)}
+.selector-chip.active{
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  border-color:transparent;color:#fff;
+  box-shadow:0 8px 20px -8px rgba(79,70,229,.55);
+}
+.selector-chip svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===================== ACTION BAR ===================== */
+.action-bar{
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+  margin-bottom:16px;
+}
+.action-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:12px 20px;border-radius:12px;
+  font-size:14px;font-weight:800;letter-spacing:.1px;
+  transition:transform .15s,box-shadow var(--t),background var(--t),color var(--t),border-color var(--t);
+  border:1.5px solid var(--border);background:var(--surface);color:var(--text);
+  white-space:nowrap;
+}
+.action-btn:hover{transform:translateY(-2px);border-color:var(--brand);color:var(--brand);box-shadow:0 10px 22px -10px rgba(79,70,229,.45)}
+.action-btn:active{transform:scale(.97)}
+.action-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.action-btn.primary{
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  border-color:transparent;color:#fff;
+  box-shadow:0 12px 26px rgba(79,70,229,.4);
+}
+.action-btn.primary:hover{color:#fff;transform:translateY(-2px);box-shadow:0 16px 32px rgba(79,70,229,.5)}
+.action-btn.success{
+  background:linear-gradient(135deg,var(--ok),#14b8a6);
+  border-color:transparent;color:#fff;
+  box-shadow:0 12px 26px rgba(22,163,74,.35);
+}
+.action-btn.success:hover{color:#fff;transform:translateY(-2px);box-shadow:0 16px 32px rgba(22,163,74,.45)}
+.action-btn:disabled{opacity:.65;cursor:not-allowed;transform:none}
+
+/* ===================== CERTIFICATE SCROLL CONTAINER ===================== */
+.cert-scroll{
+  overflow-x:auto; overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:6px;
+}
+.cert-zoom-wrap{
+  display:flex;justify-content:center;
+  transform-origin:top center;
+}
+
+/* ===================== THE CERTIFICATE — 1200 × 848 =====================
+   The template image is a REAL <img> element (not a CSS background) so it
+   is always included when printing and when exporting to PDF.
+   ========================================================================== */
+.certificate{
+  position:relative;
+  width:1200px;height:848px;
+  flex:0 0 auto;
+  background:#ffffff;
+  border-radius:6px;
+  box-shadow:0 30px 70px -20px rgba(0,0,0,.35);
+  overflow:hidden;
+  transform:scale(var(--cert-scale, 1));
+  transform-origin:top center;
+  color:#1a1a1a;
+  font-family:'Segoe UI',Arial,Helvetica,sans-serif;
+}
+
+/* Full-bleed template image */
+.cert-bg-img{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  object-fit:fill;
+  z-index:0;
+  display:block;
+  user-select:none;
+  pointer-events:none;
+  -webkit-print-color-adjust:exact;
+  print-color-adjust:exact;
+}
+
+/* TOP-LEFT QR */
+.cert-qr{
+  position:absolute;
+  top:22.5%;
+  left:12.8%;
+  width:92px;height:92px;
+  z-index:3;
+  background:#fff;
+  display:grid;place-items:center;
+}
+.cert-qr svg{width:100%;height:100%;display:block}
+
+/* TOP-RIGHT PHOTO + CERTIFICATE NO */
+.cert-photo-wrap{
+  position:absolute;
+  top:22.5%;
+  right:13.5%;
+  width:110px;
+  z-index:3;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+}
+.cert-photo{
+  width:105px;height:126px;
+  object-fit:cover;
+  border:1.5px solid #d7c9b8;
+  background:#f1f5f9;
+  box-shadow:0 2px 8px rgba(0,0,0,.12);
+  display:block;
+}
+.cert-photo-fallback{
+  width:105px;height:126px;
+  display:none;
+  border:1.5px solid #d7c9b8;
+  background:#e2e8f0;color:#64748b;
+  font-size:10px;font-weight:700;
+  align-items:center;justify-content:center;
+  text-align:center;padding:6px;
+  font-family:'Inter',sans-serif;
+}
+.cert-no{
+  font-family:'Segoe UI',Arial,sans-serif;
+  font-size:11.5px;
+  font-weight:800;
+  color:#7a1f3d;
+  letter-spacing:.1px;
+  white-space:nowrap;
+  line-height:1.1;
+}
+
+/* Text block bounds — matches the blank area in the image */
+.cert-fields{
+  position: absolute;
+  left: 25.5%; right: 20.5%;
+  top: 44.5%;  bottom: 13%;
+  display: flex; flex-direction: column;
+  justify-content: flex-start;
+  font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+}
+
+/* "Awarded to" */
+.cert-awarded{
+  font-size: 20.5px;
+  font-weight: 600;
+  color: #5A3A2E;
+  text-align: center;
+  letter-spacing: .3px;
+  margin-bottom: 3px;
+}
+
+/* Student name */
+.cert-name{
+  font-size: 25px;
+  font-weight: 800;
+  color: #000000;
+  text-align: center;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  line-height: 1.15;
+  margin-bottom: 9px;
+}
+
+/* Body paragraph */
+.cert-body{
+  font-size: 18.5px;
+  font-weight: 600;
+  color: #ff7d63;
+  line-height: 1.85;
+  text-align: left;
+}
+.cert-body .em{ font-weight: 700; color: #000; }
+.cert-body .study{
+  font-weight: 700; color: #000;
+  display: block; margin-top: 2px;
+}
+
+/* Grade + enrollment + issue */
+.cert-meta{
+  font-size: 18.5px;
+  font-weight: 600;
+  color: #ff7d63;
+  line-height: 1.85;
+  text-align: left;
+  margin-top: 2px;
+}
+.cert-meta .grade-val{ font-weight: 700; color: #000; }
+.cert-meta .enroll-line,
+.cert-meta .issue-line{
+  font-weight: 700; color: #000; font-size: 15.5px;
+}
+
+/* Photo (top-right) */
+.cert-photo-wrap{
+  position: absolute;
+  top: 25.5%; right: 13.5%;
+  width: 110px;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 5px;
+}
+.cert-photo{
+  width: 105px; height: 126px;
+  object-fit: cover;
+  border: 1.5px solid #D7C9B8;
+  box-shadow: 0 2px 8px rgba(0,0,0,.12);
+}
+
+/* Certificate No. under photo */
+.cert-no{
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #7A1F3D;
+  letter-spacing: .1px;
+  white-space: nowrap;
+}
+
+/* QR (top-left) */
+.cert-qr{
+  position: absolute;
+  top: 22.5%; left: 12.8%;
+  width: 92px; height: 92px;
+  background: #fff;
+}
+
+/* ===================== EMPTY / ERROR ===================== */
+.empty{
+  text-align:center;padding:56px 20px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);box-shadow:var(--shadow);
+  max-width:560px;margin:40px auto;
+}
+.empty__icon{
+  width:80px;height:80px;border-radius:50%;margin:0 auto 18px;
+  display:grid;place-items:center;
+  background:var(--brand-soft);color:var(--brand);
+}
+.empty__icon svg{width:38px;height:38px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.empty h3{font-size:18px;font-weight:800;margin-bottom:8px}
+.empty p{font-size:13.5px;color:var(--muted);line-height:1.6;max-width:420px;margin:0 auto 20px}
+.empty__btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:13px 24px;border-radius:12px;font-size:14.5px;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  box-shadow:0 12px 26px rgba(79,70,229,.4);
+  transition:transform .15s;
+}
+.empty__btn:hover{transform:translateY(-2px)}
+.empty__btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===================== TOAST ===================== */
+.toast-host{
+  position:fixed;bottom:calc(20px + var(--safe-bottom));right:20px;
+  display:flex;flex-direction:column;gap:8px;z-index:2000;
+  pointer-events:none;max-width:min(92vw,340px);
+}
+.toast{
+  background:var(--surface);border-left:5px solid var(--brand);
+  padding:11px 15px;border-radius:0 13px 13px 0;
+  box-shadow:var(--shadow-lg);font-weight:600;font-size:13px;
+  display:flex;align-items:center;gap:9px;
+  animation:fadeUp .3s cubic-bezier(.34,1.56,.64,1);
+  transition:opacity .25s,transform .25s;
+}
+.toast.ok{border-left-color:var(--ok)}
+.toast.err{border-left-color:var(--err)}
+.toast svg{width:17px;height:17px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.toast.ok svg{color:var(--ok)}
+.toast.err svg{color:var(--err)}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width:640px){
+  .page{padding:18px 12px 46px}
+  .selector-wrap{flex-direction:column;align-items:flex-start;gap:8px}
+  .action-bar{flex-direction:column;align-items:stretch}
+  .action-btn{width:100%;justify-content:center}
+  .toast-host{left:12px;right:12px;bottom:calc(12px + var(--safe-bottom));max-width:none}
+  .toast{border-radius:13px;border-left:none;border-top:4px solid var(--brand)}
+  .toast.ok{border-top-color:var(--ok);border-left-color:transparent}
+  .toast.err{border-top-color:var(--err);border-left-color:transparent}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* ==========================================================================
+   🔥 PRINT STYLES — show ONLY the certificate (background + fields)
+   ==========================================================================
+   Key points:
+     • The template is a real <img>, so it prints even when "Background
+       graphics" is OFF in the browser print dialog.
+     • Force A4 landscape with zero margins.
+     • Hide every UI element (topbar, chips, buttons, toasts, gates).
+     • Keep the certificate at exact A4 landscape dimensions so it fills
+       the page edge-to-edge.
+     • Enforce exact color printing on all relevant elements.
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  html, body {
+    width: 297mm !important;
+    height: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  /* Hide everything that is not the certificate */
+  .topbar,
+  .selector-wrap,
+  .action-bar,
+  .toast-host,
+  .loader-wrap,
+  .gate,
+  .empty,
+  .toast {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  .page {
+    max-width: none !important;
+    width: 297mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    animation: none !important;
+  }
+
+  .cert-scroll {
+    overflow: visible !important;
+    width: 297mm !important;
+    height: 210mm !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+  }
+
+  .cert-zoom-wrap {
+    transform: none !important;
+    height: auto !important;
+    width: 297mm !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* The certificate fills the entire printable page */
+  .certificate {
+    position: relative !important;
+    width: 297mm !important;
+    height: 210mm !important;
+    max-width: none !important;
+    max-height: none !important;
+    transform: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    page-break-inside: avoid !important;
+    page-break-after: avoid !important;
+    page-break-before: avoid !important;
+    overflow: hidden !important;
+  }
+
+  /* Force colours & images to print exactly */
+  .certificate,
+  .certificate * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  .cert-bg-img {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: fill !important;
+    display: block !important;
+  }
+
+  /* Preserve overlay positions */
+  .cert-qr,
+  .cert-photo-wrap,
+  .cert-fields {
+    position: absolute !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== TOPBAR ===================== -->
+<header class="topbar">
+  <button class="back-btn" id="backBtn" aria-label="Back">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="topbar__title">Certificate</div>
+  <img class="topbar__logo" alt="E-Gyan"
+       src="https://lh3.googleusercontent.com/d/1siUly_xzPmq3H1ddt7-7KDTu8F4e_bnL"
+       onerror="this.style.background='linear-gradient(135deg,#4f46e5,#7c3aed)';this.removeAttribute('src')" />
+</header>
+
+<main id="root"></main>
+<div class="toast-host" id="toastHost"></div>
+
+<script>
+/* ==========================================================================
+   CERTIFICATE PAGE — E-GYAN SKILL DEVELOPMENT
+   • Template image is a real <img> so print/PDF always include it
+   • Print shows ONLY the certificate (A4 landscape, edge-to-edge)
+   • Download PDF (html2canvas + jsPDF)
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------- CONFIG ---------- */
+  const SCRIPT_URL      = 'https://script.google.com/macros/s/AKfycbzpL75gSWIv6RmOjK1ZVEtersbpemKpGpfzPFM9NG_deqXCmYBOunsAVJZoRiEHSnlM/exec';
+  const RESULT_SS_ID    = '16H_peidQ3ejAn9_Jce42ouxN2YMSxGzmqr6tLoUMvRk';
+  const RESULT_SHEET    = 'Result';
+  const ADM_SS_ID       = '14DSh6jSYukltWrm72rZewxWjQpMcUFuvnR5sqrm9pDg';
+  const ADM_SHEET       = 'Adm_Details';
+
+  const CERT_BG_FILE_ID = '1LcMjW5VMDso4hBSVvSaaci0B4C6oQ_Oo';
+  const CERT_BG_URL     = 'https://lh3.googleusercontent.com/d/' + CERT_BG_FILE_ID;
+
+  const SESSION_KEY     = 'egyan_session_v1';
+  const THEME_KEY       = 'egyan_theme';
+  const SESSION_DURATION_MS = 24 * 60 * 60 * 1000;
+
+  /* Course → certificate course name + duration (months) */
+  const COURSE_MAP = {
+    'basic':         { certName: 'Basic Computer Course (03 Months)',                months: 3, label: 'Basic' },
+    'tally':         { certName: 'Certificate in Tally Prime with GST (03 Months)', months: 3, label: 'Tally' },
+    'advance excel': { certName: 'Certificate in Advance Excel (04 Months)',        months: 4, label: 'Advance Excel' }
+  };
+
+  /* Grade scale */
+  const GRADE_TABLE = [
+    { min: 90, max: 100.0001, grade: 'AA', indicator: 'Outstanding' },
+    { min: 80, max: 90,       grade: 'A+', indicator: 'Excellent' },
+    { min: 70, max: 80,       grade: 'A',  indicator: 'Very Good' },
+    { min: 60, max: 70,       grade: 'B+', indicator: 'Good' },
+    { min: 50, max: 60,       grade: 'B',  indicator: 'Satisfactory' },
+    { min: 40, max: 50,       grade: 'D',  indicator: 'Marginal' },
+    { min: 0,  max: 40,       grade: 'X',  indicator: 'Disqualified' }
+  ];
+
+  /* ---------- DOM ---------- */
+  const $ = (id) => document.getElementById(id);
+  const root = $('root');
+  const backBtn = $('backBtn');
+  const toastHost = $('toastHost');
+
+  /* ---------- STATE ---------- */
+  let session = null;
+  let results = [];
+  let admDetails = null;
+  let selectedIdx = 0;
+  let isExporting = false;
+
+  /* ---------- UTILITIES ---------- */
+  const normalize = (s) => (s == null ? '' : String(s)).trim().toLowerCase();
+  const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+
+  function pickColumn(row, candidates) {
+    if (!row) return '';
+    const keys = Object.keys(row);
+    for (const cand of candidates) {
+      const target = normalize(cand);
+      const hit = keys.find(k => normalize(k) === target);
+      if (hit !== undefined && row[hit] !== undefined && row[hit] !== '') return row[hit];
+    }
+    return '';
+  }
+
+  function driveThumbUrl(link) {
+    if (!link) return '';
+    const m = String(link).match(/[-\w]{25,}/);
+    return m ? 'https://lh3.googleusercontent.com/d/' + m[0] : '';
+  }
+
+  function parsePercent(raw) {
+    if (raw === '' || raw == null) return 0;
+    if (typeof raw === 'object') return 0;
+    const rawStr = String(raw).trim();
+    if (rawStr === '') return 0;
+    const hadPercentSign = rawStr.includes('%');
+    const cleaned = rawStr.replace(/%/g, '').trim();
+    const n = parseFloat(cleaned);
+    if (isNaN(n) || !isFinite(n)) return 0;
+    if (!hadPercentSign && n > 0 && n <= 1) return Math.round(n * 100 * 100) / 100;
+    return Math.round(n * 100) / 100;
+  }
+
+  function gradeFor(pct) {
+    const p = Math.max(0, Math.min(100, pct));
+    for (const g of GRADE_TABLE) {
+      if (p >= g.min && p < g.max) return g;
+    }
+    return GRADE_TABLE[GRADE_TABLE.length - 1];
+  }
+
+  function fmtDDMMYYYY(d) {
+    if (!(d instanceof Date) || isNaN(d)) return '';
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    return `${dd}-${mm}-${yyyy}`;
+  }
+
+  function parseAnyDate(str) {
+    if (!str) return null;
+    if (str instanceof Date) return isNaN(str) ? null : str;
+    const s = String(str).trim();
+    if (!s) return null;
+    let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+    m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+    const d = new Date(s);
+    return isNaN(d) ? null : d;
+  }
+
+  function certificatePeriod(dateStr, months) {
+    const d = parseAnyDate(dateStr);
+    if (!d) return '—';
+    const end = new Date(d.getTime());
+    end.setDate(end.getDate() - 15);
+    const start = new Date(end.getTime());
+    start.setMonth(start.getMonth() - months);
+    return `${fmtDDMMYYYY(start)} TO ${fmtDDMMYYYY(end)}`;
+  }
+
+  function extractFatherName(fullName) {
+    const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length < 3) return '';
+    return parts.slice(1, -1).join(' ');
+  }
+
+  function showToast(msg, type = 'info', ms = 3000) {
+    const el = document.createElement('div');
+    el.className = 'toast ' + (type === 'ok' ? 'ok' : type === 'err' ? 'err' : '');
+    const icon = type === 'ok'
+      ? '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>'
+      : type === 'err'
+        ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+        : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+    el.innerHTML = icon + '<span>' + escapeHtml(msg) + '</span>';
+    toastHost.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0'; el.style.transform = 'translateY(10px)';
+      setTimeout(() => el.remove(), 250);
+    }, ms);
+  }
+
+  /* ---------- THEME ---------- */
+  function applyThemeFromPref() {
+    const saved = localStorage.getItem(THEME_KEY) || 'system';
+    const dark = saved === 'dark' ||
+      (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme-pref', saved);
+  }
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyThemeFromPref);
+  window.addEventListener('storage', (e) => { if (e.key === THEME_KEY) applyThemeFromPref(); });
+
+  /* ---------- SESSION ---------- */
+  function restoreSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      const s = JSON.parse(raw);
+      if (!s || !s.email) return null;
+      if (!s.expiresAt) {
+        const now = Date.now();
+        s.loginAt = now; s.expiresAt = now + SESSION_DURATION_MS;
+        localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+      }
+      if (Date.now() >= s.expiresAt) {
+        localStorage.removeItem(SESSION_KEY);
+        return null;
+      }
+      return s;
+    } catch (e) { return null; }
+  }
+
+  /* ---------- NETWORK ---------- */
+  async function fetchSheet(spreadsheetId, sheetName) {
+    const url = SCRIPT_URL
+      + '?spreadsheetId=' + encodeURIComponent(spreadsheetId)
+      + '&sheetName=' + encodeURIComponent(sheetName)
+      + '&_=' + Date.now();
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (json.status !== 'success' || !Array.isArray(json.data)) {
+      throw new Error(json.message || 'Failed to load ' + sheetName);
+    }
+    return json.data;
+  }
+
+  /* ---------- ROW NORMALIZATION ---------- */
+  function normalizeResultRow(row) {
+    return {
+      srNo:      String(pickColumn(row, ['Sr. No', 'Sr No', 'S.No']) || '').trim(),
+      name:      String(pickColumn(row, ['Student Name', 'Name']) || '').trim(),
+      email:     String(pickColumn(row, ['Email Id', 'Email', 'Login Id']) || '').trim(),
+      date:      String(pickColumn(row, ['Date', 'Test Date']) || '').trim(),
+      topic:     String(pickColumn(row, ['Test Topic', 'Topic', 'Course']) || '').trim(),
+      correct:   String(pickColumn(row, ['Correct Answers', 'Correct']) || '0').trim(),
+      total:     String(pickColumn(row, ['Total Questions', 'Total']) || '0').trim(),
+      percentageRaw: pickColumn(row, ['Percentage', 'Percent']),
+      percentage: parsePercent(pickColumn(row, ['Percentage', 'Percent'])),
+      status:    String(pickColumn(row, ['Status', 'Result']) || '').trim(),
+      timeTaken: String(pickColumn(row, ['Time Taken', 'Time']) || '').trim(),
+      remarks:   String(pickColumn(row, ['Remarks', 'Remark']) || '').trim()
+    };
+  }
+
+  function normalizeAdmRow(row) {
+    return {
+      image: String(pickColumn(row, ['Image', 'Photo', 'Student Image']) || '').trim(),
+      name:  String(pickColumn(row, ['Full Name', 'Student Name', 'Name']) || '').trim(),
+      email: String(pickColumn(row, ['Email Id', 'Email', 'Login Id']) || '').trim()
+    };
+  }
+
+  /* ==========================================================================
+     RENDER — GATE / LOADING / ERROR / EMPTY
+     ========================================================================== */
+  function renderGate(msg) {
+    root.innerHTML = `
+      <div class="gate">
+        <div class="gate__card">
+          <div class="gate__icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h1>Login Required</h1>
+          <p>${escapeHtml(msg || 'Please login from the home page to view your certificate.')}</p>
+          <button class="gate__btn" id="goLogin">
+            <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Go to Login
+          </button>
+        </div>
+      </div>`;
+    root.querySelector('#goLogin').addEventListener('click', () => {
+      window.location.href = 'index.html';
+    });
+  }
+  function renderLoading(text) {
+    root.innerHTML = `<div class="loader-wrap"><div class="loader"></div><div>${escapeHtml(text || 'Loading your certificate…')}</div></div>`;
+  }
+  function renderError(msg) {
+    root.innerHTML = `
+      <div class="gate">
+        <div class="gate__card">
+          <div class="gate__icon" style="background:var(--err-soft);color:var(--err)">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          </div>
+          <h1>Something went wrong</h1>
+          <p>${escapeHtml(msg || 'Please try again.')}</p>
+          <button class="gate__btn" id="retryBtn">
+            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Retry
+          </button>
+        </div>
+      </div>`;
+    root.querySelector('#retryBtn').addEventListener('click', () => boot());
+  }
+  function renderEmpty(msg) {
+    root.innerHTML = `
+      <div class="empty">
+        <div class="empty__icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg>
+        </div>
+        <h3>No certificate yet</h3>
+        <p>${escapeHtml(msg || 'Complete a test to unlock your certificate. Once your result is recorded, it will appear here.')}</p>
+        <button class="empty__btn" id="goTestBtn">
+          <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Go to Test
+        </button>
+      </div>`;
+    const b = root.querySelector('#goTestBtn');
+    if (b) b.addEventListener('click', () => { window.location.href = 'Test.html'; });
+  }
+
+  /* ==========================================================================
+     BUILD CERTIFICATE DATA
+     ========================================================================== */
+  function buildCertificateData(r, adm) {
+    const fullName = (r.name || (adm && adm.name) || 'Student').trim();
+    const fatherName = extractFatherName(fullName);
+    const topicKey = normalize(r.topic);
+    const cm = COURSE_MAP[topicKey] || {
+      certName: r.topic || 'Computer Course',
+      months: 3,
+      label: r.topic || 'Course'
+    };
+    const period = certificatePeriod(r.date, cm.months);
+    const g = gradeFor(r.percentage);
+    const photoUrl = adm && adm.image ? driveThumbUrl(adm.image) : '';
+    return {
+      fullName,
+      fatherName,
+      courseName: cm.certName,
+      courseLabel: cm.label,
+      months: cm.months,
+      period,
+      percentage: r.percentage,
+      grade: g.grade,
+      date: r.date,
+      topic: r.topic,
+      photoUrl,
+      result: r
+    };
+  }
+
+  /* ==========================================================================
+     CERTIFICATE HTML
+     - The template background is a REAL <img> (not CSS background) so it
+       prints and is captured by html2canvas without needing "background
+       graphics" enabled in the print dialog.
+     - Every overlay uses the exact fonts/positions from the reference.
+     ========================================================================== */
+  function certificateHtml(c) {
+    const fatherLine = c.fatherName
+      ? `<span class="line">S/o, D/o, W/o Mr. <span class="em">${escapeHtml(c.fatherName)}</span></span>`
+      : '';
+
+    const photoBlock = c.photoUrl
+      ? `<img class="cert-photo" src="${escapeHtml(c.photoUrl)}" alt="Student" crossorigin="anonymous"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+         <div class="cert-photo-fallback">No Photo</div>`
+      : `<div class="cert-photo-fallback" style="display:flex">No Photo</div>`;
+
+    return `
+      <div class="certificate" id="certificate">
+
+        <!-- REAL background image (prints reliably) -->
+        <img class="cert-bg-img"
+             src="${CERT_BG_URL}"
+             alt=""
+             crossorigin="anonymous"
+             decoding="async"
+             fetchpriority="high"
+             onerror="this.style.background='#fff';this.removeAttribute('src')" />
+
+        <!-- TOP-LEFT QR -->
+        <div class="cert-qr" aria-hidden="true">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" fill="#ffffff"/>
+            <g fill="#111827">
+              <rect x="6" y="6" width="22" height="22"/>
+              <rect x="72" y="6" width="22" height="22"/>
+              <rect x="6" y="72" width="22" height="22"/>
+              <rect x="11" y="11" width="12" height="12" fill="#ffffff"/>
+              <rect x="77" y="11" width="12" height="12" fill="#ffffff"/>
+              <rect x="11" y="77" width="12" height="12" fill="#ffffff"/>
+              <rect x="34" y="6" width="6" height="6"/>
+              <rect x="44" y="6" width="6" height="6"/>
+              <rect x="54" y="6" width="6" height="6"/>
+              <rect x="34" y="16" width="6" height="6"/>
+              <rect x="46" y="16" width="6" height="6"/>
+              <rect x="56" y="16" width="6" height="6"/>
+              <rect x="34" y="26" width="6" height="6"/>
+              <rect x="44" y="26" width="6" height="6"/>
+              <rect x="6" y="34" width="6" height="6"/>
+              <rect x="16" y="34" width="6" height="6"/>
+              <rect x="6" y="44" width="6" height="6"/>
+              <rect x="16" y="44" width="6" height="6"/>
+              <rect x="6" y="54" width="6" height="6"/>
+              <rect x="16" y="54" width="6" height="6"/>
+              <rect x="34" y="34" width="8" height="8"/>
+              <rect x="46" y="34" width="8" height="8"/>
+              <rect x="58" y="34" width="8" height="8"/>
+              <rect x="34" y="46" width="8" height="8"/>
+              <rect x="58" y="46" width="8" height="8"/>
+              <rect x="46" y="58" width="8" height="8"/>
+              <rect x="58" y="58" width="8" height="8"/>
+              <rect x="72" y="34" width="6" height="6"/>
+              <rect x="84" y="34" width="6" height="6"/>
+              <rect x="72" y="46" width="6" height="6"/>
+              <rect x="84" y="46" width="6" height="6"/>
+              <rect x="72" y="58" width="6" height="6"/>
+              <rect x="84" y="58" width="6" height="6"/>
+              <rect x="34" y="72" width="6" height="6"/>
+              <rect x="44" y="72" width="6" height="6"/>
+              <rect x="34" y="84" width="6" height="6"/>
+              <rect x="44" y="84" width="6" height="6"/>
+              <rect x="72" y="72" width="6" height="6"/>
+              <rect x="84" y="84" width="6" height="6"/>
+              <rect x="58" y="72" width="6" height="6"/>
+              <rect x="46" y="84" width="6" height="6"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- TOP-RIGHT PHOTO + CERTIFICATE NO -->
+        <div class="cert-photo-wrap">
+          ${photoBlock}
+          <div class="cert-no">Certificate No.:</div>
+        </div>
+
+        <!-- MAIN TEXT -->
+        <div class="cert-fields">
+          <div class="cert-awarded">Awarded to</div>
+          <div class="cert-name">${escapeHtml(c.fullName)}</div>
+
+          <div class="cert-body">
+            ${fatherLine}
+            <br/><span class="line">on successful completion of <span class="em">${escapeHtml(c.courseName)}</span></span>
+            <span class="line">Course in the period of <span class="em">${escapeHtml(c.period)}</span> from our Study Centre,</span>
+            <span class="study">E-Gyan Skill Development, Bhiwandi, Maharashtra</span>
+          </div>
+
+          <div class="cert-meta">
+            <div>He / She has completed the above mentioned course with Grade
+              <span class="grade-val">'${escapeHtml(c.grade)}' (${escapeHtml(String(c.percentage))}%)</span>
+            </div>
+            <div class="enroll-line">Enrollment No. : </div>
+            <div class="issue-line">Date of Issue : </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ==========================================================================
+     RENDER — MAIN
+     ========================================================================== */
+  function render() {
+    if (!results.length) { renderEmpty(); return; }
+
+    const chipsHtml = results.length > 1
+      ? `<div class="selector-wrap">
+           <div class="selector-label">Select Course</div>
+           <div class="selector-chips">
+             ${results.map((r, i) => {
+               const cm = COURSE_MAP[normalize(r.topic)];
+               const label = cm ? cm.label : (r.topic || 'Course');
+               return `
+                 <button class="selector-chip ${i === selectedIdx ? 'active' : ''}" data-idx="${i}">
+                   <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                   ${escapeHtml(label)}
+                 </button>`;
+             }).join('')}
+           </div>
+         </div>`
+      : '';
+
+    const active = results[selectedIdx] || results[0];
+    const certData = buildCertificateData(active, admDetails);
+
+    root.innerHTML = `
+      <div class="page">
+        ${chipsHtml}
+
+        <div class="action-bar">
+          <button class="action-btn primary" id="btnPdf" type="button">
+            <span class="loader-sm"></span>
+            <span class="btn-label">
+              <svg viewBox="0 0 24 24" style="display:inline;vertical-align:-3px;margin-right:7px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download PDF
+            </span>
+          </button>
+          <button class="action-btn success" id="btnPrint" type="button">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print Certificate
+          </button>
+        </div>
+
+        <div class="cert-scroll" id="certScroll">
+          <div class="cert-zoom-wrap" id="certZoomWrap">
+            ${certificateHtml(certData)}
+          </div>
+        </div>
+      </div>`;
+
+    root.querySelectorAll('.selector-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        selectedIdx = parseInt(chip.dataset.idx, 10) || 0;
+        render();
+      });
+    });
+
+    $('btnPdf').addEventListener('click', () => downloadPdf(certData));
+    $('btnPrint').addEventListener('click', () => printCertificate());
+
+    requestAnimationFrame(() => fitCertificate());
+    window.removeEventListener('resize', fitCertificate);
+    window.addEventListener('resize', fitCertificate);
+  }
+
+  function fitCertificate() {
+    const scroll = document.getElementById('certScroll');
+    if (!scroll) return;
+    const available = scroll.clientWidth;
+    const base = 1200;
+    const scale = Math.min(1, Math.max(0.32, available / base));
+    const cert = document.getElementById('certificate');
+    if (cert) cert.style.setProperty('--cert-scale', scale.toFixed(4));
+    const zoom = document.getElementById('certZoomWrap');
+    if (zoom) zoom.style.height = (848 * scale) + 'px';
+  }
+
+  /* ==========================================================================
+     DOWNLOAD PDF
+     - html2canvas captures the certificate at 2× (2400 × 1696)
+     - jsPDF puts it into a landscape A4 page, aspect-fitted
+     ========================================================================== */
+  async function downloadPdf(certData) {
+    if (isExporting) return;
+    const btn = $('btnPdf');
+    btn.classList.add('loading'); btn.disabled = true;
+    isExporting = true;
+
+    try {
+      await ensurePdfLibs();
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
+      await waitForImages();
+
+      const cert = $('certificate');
+      if (!cert) throw new Error('Certificate not rendered');
+
+      const prevScale = cert.style.getPropertyValue('--cert-scale');
+      cert.style.setProperty('--cert-scale', '1');
+      cert.style.transform = 'none';
+      cert.style.width = '1200px';
+      cert.style.height = '848px';
+
+      const canvas = await html2canvas(cert, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: '#ffffff',
+        width: 1200,
+        height: 848,
+        windowWidth: 1200,
+        windowHeight: 848,
+        logging: false
+      });
+
+      cert.style.transform = '';
+      cert.style.width = '';
+      cert.style.height = '';
+      cert.style.setProperty('--cert-scale', prevScale || '1');
+      fitCertificate();
+
+      const imgData = canvas.toDataURL('image/png');
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({
+        orientation: 'landscape',
+        unit: 'mm',
+        format: 'a4',
+        compress: true
+      });
+
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const certRatio = 1200 / 848;
+      const pageRatio = pageW / pageH;
+
+      let drawW, drawH, offsetX, offsetY;
+      if (certRatio > pageRatio) {
+        drawW = pageW;
+        drawH = pageW / certRatio;
+        offsetX = 0;
+        offsetY = (pageH - drawH) / 2;
+      } else {
+        drawH = pageH;
+        drawW = pageH * certRatio;
+        offsetX = (pageW - drawW) / 2;
+        offsetY = 0;
+      }
+
+      pdf.addImage(imgData, 'PNG', offsetX, offsetY, drawW, drawH);
+      const filename = buildFilename(certData);
+      pdf.save(filename);
+
+      showToast('PDF downloaded successfully.', 'ok', 2600);
+    } catch (err) {
+      console.error('[downloadPdf]', err);
+      showToast('PDF download failed: ' + (err.message || 'Unknown error'), 'err', 5000);
+    } finally {
+      isExporting = false;
+      btn.classList.remove('loading'); btn.disabled = false;
+    }
+  }
+
+  function buildFilename(certData) {
+    const safe = (s) => String(s || '').replace(/[^\w\-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+    const name = safe(certData.fullName) || 'Student';
+    const course = safe(certData.courseLabel) || 'Course';
+    return `Certificate_${name}_${course}.pdf`;
+  }
+
+  async function ensurePdfLibs() {
+    const start = Date.now();
+    while (Date.now() - start < 8000) {
+      if (window.html2canvas && window.jspdf && window.jspdf.jsPDF) return;
+      await new Promise(r => setTimeout(r, 120));
+    }
+    throw new Error('PDF libraries failed to load. Check your internet connection.');
+  }
+
+  async function waitForImages() {
+    const imgs = Array.from(document.querySelectorAll('#certificate img'));
+    await Promise.all(imgs.map(img => {
+      if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+      return new Promise(resolve => {
+        const done = () => resolve();
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+        setTimeout(done, 5000);
+      });
+    }));
+  }
+
+  /* ==========================================================================
+     PRINT
+     - Waits for the background image + photo to load
+     - Calls window.print() — the @media print CSS strips everything else and
+       forces the certificate to A4 landscape, edge-to-edge.
+     ========================================================================== */
+  async function printCertificate() {
+    try {
+      await waitForImages();
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
+    } catch (e) {}
+    window.print();
+  }
+
+  /* ==========================================================================
+     BOOT
+     ========================================================================== */
+  async function boot() {
+    applyThemeFromPref();
+
+    session = restoreSession();
+    if (!session) { renderGate(); return; }
+
+    renderLoading('Loading your certificate…');
+
+    try {
+      const [resultRows, admRows] = await Promise.all([
+        fetchSheet(RESULT_SS_ID, RESULT_SHEET),
+        fetchSheet(ADM_SS_ID, ADM_SHEET).catch(() => [])
+      ]);
+
+      const target = normalize(session.email);
+
+      results = resultRows
+        .filter(r => normalize(pickColumn(r, ['Email Id', 'Email', 'Login Id'])) === target)
+        .map(normalizeResultRow)
+        .sort((a, b) => {
+          const da = parseAnyDate(a.date);
+          const db = parseAnyDate(b.date);
+          if (da && db) return db - da;
+          return 0;
+        });
+
+      admDetails = admRows
+        .map(normalizeAdmRow)
+        .find(r => normalize(r.email) === target) || null;
+
+      if (!results.length) {
+        renderEmpty('No test results found for your account yet.');
+        return;
+      }
+
+      if (!session.name && results[0].name) {
+        session.name = results[0].name;
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+      }
+
+      selectedIdx = 0;
+      render();
+    } catch (err) {
+      console.error('[boot]', err);
+      renderError('Unable to load certificate data: ' + (err.message || 'Network error'));
+    }
+  }
+
+  backBtn.addEventListener('click', () => {
+    if (history.length > 1) history.back();
+    else window.location.href = 'index.html';
+  });
+
+  window.EGyanCert = {
+    getSession: () => session,
+    getResults: () => results.slice(),
+    refresh: () => boot(),
+    print: () => printCertificate(),
+    downloadPdf: () => {
+      const active = results[selectedIdx] || results[0];
+      if (active) downloadPdf(buildCertificateData(active, admDetails));
+    }
+  };
+
+  boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0" />
+<meta name="theme-color" content="#4f46e5" />
+<title>About Us — E-Gyan Skill Development</title>
+
+<!-- ===================== THEME (before paint, follows index.html) ===================== -->
+<script>
+  (function () {
+    const saved = localStorage.getItem('egyan_theme') || 'system';
+    const dark = saved === 'dark' ||
+      (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme-pref', saved);
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* ===================== TOKENS ===================== */
+:root{
+  --brand:#4f46e5; --brand-2:#7c3aed; --brand-soft:#eef2ff;
+  --bg:#f5f6fa; --surface:#ffffff; --surface-2:#f8f9fc;
+  --text:#111827; --muted:#6b7280; --border:#e5e7eb;
+  --shadow:0 8px 30px rgba(17,24,39,.08);
+  --shadow-lg:0 18px 50px rgba(17,24,39,.14);
+  --ok:#16a34a; --ok-soft:rgba(22,163,74,.12);
+  --err:#dc2626; --err-soft:rgba(220,38,38,.12);
+  --warn:#d97706; --warn-soft:rgba(217,119,6,.12);
+  --blue:#2563eb; --red:#dc2626; --yellow:#f59e0b;
+  --radius:16px; --t:.28s cubic-bezier(.4,0,.2,1);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+[data-theme="dark"]{
+  --brand:#818cf8; --brand-2:#a78bfa; --brand-soft:#1e1b4b;
+  --bg:#0b0d12; --surface:#141821; --surface-2:#1b2130;
+  --text:#e5e7eb; --muted:#9ca3af; --border:#2a3142;
+  --shadow:0 8px 30px rgba(0,0,0,.5);
+  --shadow-lg:0 18px 50px rgba(0,0,0,.65);
+  --ok:#4ade80; --ok-soft:rgba(74,222,128,.14);
+  --err:#f87171; --err-soft:rgba(248,113,113,.14);
+  --warn:#fbbf24; --warn-soft:rgba(251,191,36,.14);
+  --blue:#60a5fa; --red:#f87171; --yellow:#facc15;
+}
+
+/* ===================== RESET ===================== */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Inter',system-ui,-apple-system,Roboto,'Segoe UI',sans-serif;
+  background:var(--bg); color:var(--text);
+  transition:background var(--t),color var(--t);
+  overflow-x:hidden; font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--brand);color:#fff}
+
+/* ===================== HIDE SCROLLBARS ===================== */
+html, body, .page, .topbar {
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar,
+.page::-webkit-scrollbar, .topbar::-webkit-scrollbar {
+  display: none; width: 0; height: 0;
+}
+
+/* ===================== TOPBAR ===================== */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;padding-top:calc(12px + var(--safe-top));
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+.back-btn{
+  width:42px;height:42px;border-radius:11px;
+  display:grid;place-items:center;background:var(--surface-2);
+  transition:background var(--t),transform .15s;flex:0 0 auto;
+}
+.back-btn:hover{background:var(--brand-soft)}
+.back-btn:active{transform:scale(.95)}
+.back-btn svg{width:21px;height:21px;stroke:var(--text);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.topbar__title{font-size:15.5px;font-weight:800;flex:1;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__logo{
+  width:38px;height:38px;border-radius:11px;object-fit:cover;
+  border:1px solid var(--border);background:var(--brand-soft);flex:0 0 auto;
+}
+
+/* ===================== PAGE ===================== */
+.page{
+  max-width:1040px;margin:0 auto;
+  padding:24px 18px 60px;
+  animation:fadeUp .5s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes floatY{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-8px)}
+}
+@keyframes glowPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(79,70,229,.3)}
+  50%{box-shadow:0 0 0 14px rgba(79,70,229,0)}
+}
+
+/* ===================== HERO / BRAND ===================== */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  color:#fff;border-radius:24px;
+  padding:34px 26px 30px;
+  box-shadow:0 20px 50px -12px rgba(79,70,229,.5);
+  margin-bottom:20px;
+  text-align:center;
+}
+.hero::before{
+  content:"";position:absolute;right:-80px;top:-80px;
+  width:260px;height:260px;border-radius:50%;
+  background:rgba(255,255,255,.12);
+}
+.hero::after{
+  content:"";position:absolute;left:-60px;bottom:-100px;
+  width:200px;height:200px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+}
+.hero__logo-wrap{
+  position:relative;z-index:1;
+  width:92px;height:92px;border-radius:50%;
+  margin:0 auto 16px;
+  background:rgba(255,255,255,.2);
+  border:2px solid rgba(255,255,255,.4);
+  display:grid;place-items:center;
+  padding:8px;
+  box-shadow:0 10px 26px rgba(0,0,0,.25);
+  animation:glowPulse 3s ease-in-out infinite;
+}
+.hero__logo{
+  width:100%;height:100%;border-radius:50%;object-fit:cover;
+  background:#fff;
+}
+
+/* Brand title: E-Gyan (blue) + Skill Development (red) */
+.brand-title{
+  position:relative;z-index:1;
+  font-family:'Poppins','Inter',sans-serif;
+  font-size:clamp(1.6rem,5vw,2.6rem);
+  font-weight:900;
+  letter-spacing:-.6px;
+  line-height:1.15;
+  margin-bottom:8px;
+  text-shadow:0 2px 12px rgba(0,0,0,.18);
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:baseline;
+  gap:.15em;
+}
+.brand-blue{
+  color:#7dd3fc; /* bright sky blue for contrast on gradient */
+  text-shadow:0 2px 10px rgba(0,0,0,.25);
+}
+.brand-red{
+  color:#fca5a5; /* soft red for contrast on gradient */
+  text-shadow:0 2px 10px rgba(0,0,0,.25);
+}
+/* On white surfaces, use true blue/red */
+.brand-on-light .brand-blue{color:var(--blue)}
+.brand-on-light .brand-red{color:var(--red)}
+
+.hero__subtitle{
+  position:relative;z-index:1;
+  font-size:clamp(.85rem,1.6vw,1rem);
+  font-weight:600;opacity:.95;line-height:1.55;
+  max-width:620px;margin:0 auto;
+}
+.hero__badge{
+  position:relative;z-index:1;
+  display:inline-flex;align-items:center;gap:8px;
+  margin-top:16px;padding:8px 16px;border-radius:99px;
+  background:rgba(255,255,255,.2);
+  border:1px solid rgba(255,255,255,.3);
+  font-size:12px;font-weight:800;letter-spacing:.4px;
+  text-transform:uppercase;
+  backdrop-filter:blur(6px);
+}
+.hero__badge svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===================== SECTION HEADING ===================== */
+.section-title{
+  display:flex;align-items:center;gap:10px;
+  margin:26px 4px 14px;
+  font-size:13px;font-weight:900;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.9px;
+}
+.section-title__icon{
+  width:28px;height:28px;border-radius:9px;
+  background:var(--brand-soft);color:var(--brand);
+  display:grid;place-items:center;flex:0 0 auto;
+}
+.section-title__icon svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===================== GOVERNMENT REGISTRATION CARD ===================== */
+.govt-card{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--radius);padding:24px 22px;
+  box-shadow:var(--shadow);
+  margin-bottom:18px;
+  position:relative;overflow:hidden;
+}
+.govt-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+  background:linear-gradient(180deg,#16a34a,#14b8a6,#0ea5e9);
+}
+.govt-card__head{
+  display:flex;align-items:center;gap:12px;margin-bottom:16px;
+}
+.govt-card__icon{
+  width:48px;height:48px;border-radius:13px;flex:0 0 auto;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--ok-soft),rgba(20,184,166,.12));
+  color:var(--ok);
+  box-shadow:0 8px 20px -8px rgba(22,163,74,.4);
+}
+.govt-card__icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.govt-card__title{
+  font-size:16px;font-weight:900;color:var(--text);
+  letter-spacing:-.2px;line-height:1.25;
+}
+.govt-card__sub{
+  font-size:11px;font-weight:800;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.6px;margin-top:2px;
+}
+.govt-list{display:grid;gap:10px;list-style:none}
+.govt-list li{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:13px 15px;border-radius:12px;
+  background:var(--surface-2);border:1px solid var(--border);
+  font-size:13.5px;font-weight:700;line-height:1.5;
+  color:var(--text);
+  transition:transform .15s,border-color var(--t);
+}
+.govt-list li:hover{transform:translateX(3px);border-color:var(--ok)}
+.govt-list li::before{
+  content:"";width:22px;height:22px;min-width:22px;border-radius:50%;
+  background:var(--ok-soft);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:900;margin-top:1px;flex:0 0 auto;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316a34a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+  background-size:13px;background-repeat:no-repeat;background-position:center;
+}
+[data-theme="dark"] .govt-list li::before{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+}
+
+/* 🔥 Hindi line in YELLOW */
+.govt-list li.hindi-line{
+  color:var(--yellow);
+  font-weight:800;
+  background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(250,204,21,.05));
+  border-color:rgba(245,158,11,.35);
+}
+.govt-list li.hindi-line::before{
+  background-color:rgba(245,158,11,.15);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] .govt-list li.hindi-line{
+  color:var(--yellow);
+  border-color:rgba(250,204,21,.35);
+}
+[data-theme="dark"] .govt-list li.hindi-line::before{
+  background-color:rgba(250,204,21,.15);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23facc15' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+}
+
+/* ===================== COURSES GRID ===================== */
+.courses-grid{
+  display:grid;gap:14px;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  margin-bottom:20px;
+}
+.course-card{
+  position:relative;overflow:hidden;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow);
+  transition:transform .2s,box-shadow var(--t),border-color var(--t);
+  display:flex;flex-direction:column;
+}
+.course-card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-lg);
+  border-color:var(--brand);
+}
+.course-card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--c1,var(--brand)),var(--c2,var(--brand-2)));
+  opacity:.9;
+}
+.course-card__top{
+  display:flex;align-items:center;gap:12px;margin-bottom:12px;
+}
+.course-card__icon{
+  width:48px;height:48px;border-radius:13px;flex:0 0 auto;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--c1-soft,rgba(79,70,229,.12)),var(--c2-soft,rgba(124,58,237,.08)));
+  color:var(--c1,var(--brand));
+  box-shadow:0 8px 20px -10px var(--c1,var(--brand));
+  transition:transform .25s;
+}
+.course-card:hover .course-card__icon{transform:scale(1.08) rotate(-3deg)}
+.course-card__icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.course-card__num{
+  font-size:11px;font-weight:900;color:var(--muted);
+  letter-spacing:.6px;text-transform:uppercase;
+}
+.course-card__title{
+  font-size:16px;font-weight:900;letter-spacing:-.2px;
+  line-height:1.3;color:var(--text);
+  margin-bottom:6px;
+}
+.course-card__desc{
+  font-size:12.5px;font-weight:600;color:var(--muted);
+  line-height:1.6;
+}
+.course-card__tags{
+  display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;
+}
+.course-tag{
+  padding:4px 9px;border-radius:99px;
+  font-size:10.5px;font-weight:800;letter-spacing:.2px;
+  background:var(--surface-2);border:1px solid var(--border);
+  color:var(--muted);
+}
+
+/* Feature strip inside course cards */
+.course-card.featured{
+  background:linear-gradient(135deg,var(--surface),var(--brand-soft));
+  border-color:rgba(79,70,229,.35);
+}
+.course-card.featured .course-card__title{color:var(--brand)}
+
+/* ===================== CTA BANNER ===================== */
+.cta-banner{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  color:#fff;border-radius:22px;
+  padding:28px 24px;
+  box-shadow:0 18px 44px -12px rgba(79,70,229,.5);
+  text-align:center;
+  margin-bottom:16px;
+}
+.cta-banner::before{
+  content:"";position:absolute;right:-60px;top:-60px;
+  width:180px;height:180px;border-radius:50%;
+  background:rgba(255,255,255,.12);
+}
+.cta-banner__title{
+  position:relative;z-index:1;
+  font-size:clamp(1.1rem,2.4vw,1.4rem);
+  font-weight:900;letter-spacing:-.3px;margin-bottom:8px;
+}
+.cta-banner__desc{
+  position:relative;z-index:1;
+  font-size:13.5px;opacity:.95;font-weight:600;
+  line-height:1.6;max-width:520px;margin:0 auto 18px;
+}
+.cta-banner__btn{
+  position:relative;z-index:1;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:13px 26px;border-radius:12px;
+  font-size:14.5px;font-weight:800;color:var(--brand);
+  background:#fff;
+  box-shadow:0 10px 26px rgba(0,0,0,.2);
+  transition:transform .15s,box-shadow var(--t);
+}
+.cta-banner__btn:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(0,0,0,.28)}
+.cta-banner__btn:active{transform:scale(.97)}
+.cta-banner__btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===================== FOOTER ===================== */
+.footer{
+  text-align:center;
+  padding:24px 16px 8px;
+  color:var(--muted);
+  font-size:12.5px;font-weight:600;line-height:1.6;
+}
+.footer .brand-blue{color:var(--blue);font-weight:800}
+.footer .brand-red{color:var(--red);font-weight:800}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width:640px){
+  .page{padding:18px 14px 46px}
+  .hero{padding:28px 18px 24px;border-radius:20px}
+  .hero__logo-wrap{width:76px;height:76px}
+  .brand-title{font-size:1.45rem}
+  .govt-card{padding:18px}
+  .govt-list li{padding:11px 12px;font-size:12.5px;gap:10px}
+  .courses-grid{grid-template-columns:1fr}
+  .course-card{padding:16px}
+  .course-card__title{font-size:15px}
+  .cta-banner{padding:22px 18px}
+  .section-title{font-size:12px;margin:20px 4px 12px}
+}
+@media (max-width:400px){
+  .brand-title{font-size:1.3rem}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== TOPBAR ===================== -->
+<header class="topbar">
+  <button class="back-btn" id="backBtn" aria-label="Back">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="topbar__title">About Us</div>
+  <img class="topbar__logo" alt="E-Gyan"
+       src="https://lh3.googleusercontent.com/d/1siUly_xzPmq3H1ddt7-7KDTu8F4e_bnL"
+       onerror="this.style.background='linear-gradient(135deg,#4f46e5,#7c3aed)';this.removeAttribute('src')" />
+</header>
+
+<!-- ===================== MAIN ===================== -->
+<main class="page">
+
+  <!-- ===================== HERO / BRAND ===================== -->
+  <section class="hero">
+    <div class="hero__logo-wrap">
+      <img class="hero__logo" alt="E-Gyan Logo"
+           src="https://lh3.googleusercontent.com/d/1siUly_xzPmq3H1ddt7-7KDTu8F4e_bnL"
+           onerror="this.style.background='#fff';this.removeAttribute('src')" />
+    </div>
+    <h1 class="brand-title">
+      <span class="brand-blue">E-Gyan</span>
+      <span class="brand-red">Skill Development</span>
+    </h1>
+    <p class="hero__subtitle">
+      Empowering students with practical computer skills, government-recognised certification, and career-ready training.
+    </p>
+    <div class="hero__badge">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Registered &amp; Recognised
+    </div>
+  </section>
+
+  <!-- ===================== GOVERNMENT REGISTRATION ===================== -->
+  <div class="section-title">
+    <span class="section-title__icon">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </span>
+    Registered &amp; Recognised
+  </div>
+
+  <section class="govt-card">
+    <div class="govt-card__head">
+      <div class="govt-card__icon">
+        <svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg>
+      </div>
+      <div>
+        <div class="govt-card__title">Registered &amp; Recognised</div>
+        <div class="govt-card__sub">Multiple Government Bodies</div>
+      </div>
+    </div>
+
+    <ul class="govt-list">
+      <li class="hindi-line">भारत सरकार के अधिनियम 1882 से पंजीकृत</li>
+      <li>Reg. Under T.R Act Section 60, Govt. of India</li>
+      <li>Reg. Under NCT &amp; Ministry of Labour, Govt. of India</li>
+      <li>Reg. Under NITI AAYOG, Govt. of India</li>
+    </ul>
+  </section>
+
+  <!-- ===================== COURSES ===================== -->
+  <div class="section-title">
+    <span class="section-title__icon">
+      <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    </span>
+    Our Courses
+  </div>
+
+  <section class="courses-grid">
+
+    <!-- A. Basic -->
+    <article class="course-card" style="--c1:#2563eb;--c2:#3b82f6;--c1-soft:rgba(37,99,235,.12);--c2-soft:rgba(59,130,246,.08)">
+      <div class="course-card__top">
+        <div class="course-card__icon">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div class="course-card__num">Course 01</div>
+      </div>
+      <h3 class="course-card__title">Basic (Computer Basic)</h3>
+      <p class="course-card__desc">Foundation course covering everything you need to operate a computer confidently.</p>
+      <div class="course-card__tags">
+        <span class="course-tag">Typing</span>
+        <span class="course-tag">Computer Knowledge</span>
+        <span class="course-tag">Hardware</span>
+        <span class="course-tag">Software</span>
+        <span class="course-tag">MS-Office</span>
+        <span class="course-tag">Google Workspace</span>
+        <span class="course-tag">Internet</span>
+      </div>
+    </article>
+
+    <!-- B. Tally -->
+    <article class="course-card" style="--c1:#16a34a;--c2:#14b8a6;--c1-soft:rgba(22,163,74,.12);--c2-soft:rgba(20,184,166,.08)">
+      <div class="course-card__top">
+        <div class="course-card__icon">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div class="course-card__num">Course 02</div>
+      </div>
+      <h3 class="course-card__title">Tally (with GST)</h3>
+      <p class="course-card__desc">Complete accounting training including GST, invoicing, payroll, and inventory management.</p>
+      <div class="course-card__tags">
+        <span class="course-tag">Accounting</span>
+        <span class="course-tag">GST</span>
+        <span class="course-tag">Payroll</span>
+        <span class="course-tag">Inventory</span>
+      </div>
+    </article>
+
+    <!-- C. Advance Excel -->
+    <article class="course-card" style="--c1:#059669;--c2:#10b981;--c1-soft:rgba(5,150,105,.12);--c2-soft:rgba(16,185,129,.08)">
+      <div class="course-card__top">
+        <div class="course-card__icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        </div>
+        <div class="course-card__num">Course 03</div>
+      </div>
+      <h3 class="course-card__title">Advance Excel</h3>
+      <p class="course-card__desc">Master formulas, pivot tables, data analysis, dashboards, and automation.</p>
+      <div class="course-card__tags">
+        <span class="course-tag">Formulas</span>
+        <span class="course-tag">Pivot Tables</span>
+        <span class="course-tag">Dashboards</span>
+        <span class="course-tag">VBA</span>
+      </div>
+    </article>
+
+    <!-- D. Diploma -->
+    <article class="course-card featured" style="--c1:#4f46e5;--c2:#7c3aed;--c1-soft:rgba(79,70,229,.14);--c2-soft:rgba(124,58,237,.08)">
+      <div class="course-card__top">
+        <div class="course-card__icon">
+          <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </div>
+        <div class="course-card__num">Course 04 · Diploma</div>
+      </div>
+      <h3 class="course-card__title">Diploma in Computer Courses</h3>
+      <p class="course-card__desc">A comprehensive diploma combining multiple computer streams for a strong career foundation.</p>
+      <div class="course-card__tags">
+        <span class="course-tag">Basic</span>
+        <span class="course-tag">MS-Office</span>
+        <span class="course-tag">Tally</span>
+        <span class="course-tag">Internet</span>
+      </div>
+    </article>
+
+    <!-- E. AI Courses -->
+    <article class="course-card" style="--c1:#7c3aed;--c2:#a855f7;--c1-soft:rgba(124,58,237,.12);--c2-soft:rgba(168,85,247,.08)">
+      <div class="course-card__top">
+        <div class="course-card__icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2a4 4 0 0 0-4 4v2a4 4 0 0 0 0 8v2a4 4 0 0 0 8 0v-2a4 4 0 0 0 0-8V6a4 4 0 0 0-4-4z"/><circle cx="12" cy="12" r="2"/></svg>
+        </div>
+        <div class="course-card__num">Course 05</div>
+      </div>
+      <h3 class="course-card__title">AI Courses</h3>
+      <p class="course-card__desc">Understand and work with modern Artificial Intelligence tools and concepts.</p>
+      <div class="course-card__tags">
+        <span class="course-tag">AI Basics</span>
+        <span class="course-tag">Prompt Engineering</span>
+        <span class="course-tag">AI Tools</span>
+      </div>
+    </article>
+
+    <!-- F. Software with AI -->
+    <article class="course-card" style="--c1:#db2777;--c2:#ec4899;--c1-soft:rgba(219,39,119,.12);--c2-soft:rgba(236,72,153,.08)">
+      <div class="course-card__top">
+        <div class="course-card__icon">
+          <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+        </div>
+        <div class="course-card__num">Course 06</div>
+      </div>
+      <h3 class="course-card__title">Software with AI</h3>
+      <p class="course-card__desc">Build intelligent software applications powered by AI models and APIs.</p>
+      <div class="course-card__tags">
+        <span class="course-tag">AI Integration</span>
+        <span class="course-tag">APIs</span>
+        <span class="course-tag">Automation</span>
+      </div>
+    </article>
+
+    <!-- G. Website using AI -->
+    <article class="course-card" style="--c1:#0891b2;--c2:#06b6d4;--c1-soft:rgba(8,145,178,.12);--c2-soft:rgba(6,182,212,.08)">
+      <div class="course-card__top">
+        <div class="course-card__icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </div>
+        <div class="course-card__num">Course 07</div>
+      </div>
+      <h3 class="course-card__title">Website using AI</h3>
+      <p class="course-card__desc">Create modern, responsive websites quickly using AI-powered tools and workflows.</p>
+      <div class="course-card__tags">
+        <span class="course-tag">AI Builders</span>
+        <span class="course-tag">Design</span>
+        <span class="course-tag">Deploy</span>
+      </div>
+    </article>
+
+    <!-- H. Website (No-Code / Code) -->
+    <article class="course-card" style="--c1:#ea580c;--c2:#f97316;--c1-soft:rgba(234,88,12,.12);--c2-soft:rgba(249,115,22,.08)">
+      <div class="course-card__top">
+        <div class="course-card__icon">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="2" y1="7" x2="22" y2="7"/><circle cx="5" cy="5" r=".5"/><circle cx="8" cy="5" r=".5"/></svg>
+        </div>
+        <div class="course-card__num">Course 08</div>
+      </div>
+      <h3 class="course-card__title">Website (No-Code or With Coding)</h3>
+      <p class="course-card__desc">Build websites your way — using no-code builders or full coding with HTML, CSS, and JS.</p>
+      <div class="course-card__tags">
+        <span class="course-tag">No-Code</span>
+        <span class="course-tag">With Coding</span>
+        <span class="course-tag">HTML · CSS · JS</span>
+      </div>
+    </article>
+
+    <!-- I. WordPress -->
+    <article class="course-card" style="--c1:#1d4ed8;--c2:#2563eb;--c1-soft:rgba(29,78,216,.12);--c2-soft:rgba(37,99,235,.08)">
+      <div class="course-card__top">
+        <div class="course-card__icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M3.5 8.5l5 13M9.5 8.5l4 13M16 8.5l-4.5 13M20.5 8.5h-4"/></svg>
+        </div>
+        <div class="course-card__num">Course 09</div>
+      </div>
+      <h3 class="course-card__title">WordPress Courses</h3>
+      <p class="course-card__desc">Design, build, and manage professional WordPress websites — themes, plugins, and SEO.</p>
+      <div class="course-card__tags">
+        <span class="course-tag">Themes</span>
+        <span class="course-tag">Plugins</span>
+        <span class="course-tag">SEO</span>
+        <span class="course-tag">Hosting</span>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- ===================== CTA BANNER ===================== -->
+  <section class="cta-banner">
+    <div class="cta-banner__title">Ready to Start Your Journey?</div>
+    <p class="cta-banner__desc">
+      Join E-Gyan Skill Development and get certified with government-recognised courses. Practical training, expert guidance, and career support.
+    </p>
+    <a href="Registration.html" class="cta-banner__btn">
+      <svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg>
+      View Registration Details
+    </a>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <div class="footer">
+    <span class="brand-blue">E-Gyan</span> <span class="brand-red">Skill Development</span> · Registered &amp; Recognised<br>
+    Multiple Government Bodies · Reg. No: CSELF1951260489
+  </div>
+
+</main>
+
+<script>
+/* ==========================================================================
+   ABOUT PAGE — E-GYAN SKILL DEVELOPMENT
+   Public page (no login required)
+   Theme follows egyan_theme / system — no toggle
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const THEME_KEY = 'egyan_theme';
+  const backBtn = document.getElementById('backBtn');
+
+  /* ---------- THEME ---------- */
+  function applyThemeFromPref() {
+    const saved = localStorage.getItem(THEME_KEY) || 'system';
+    const dark = saved === 'dark' ||
+      (saved === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme-pref', saved);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#0b0d12' : '#4f46e5');
+  }
+  applyThemeFromPref();
+
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyThemeFromPref);
+  window.addEventListener('storage', (e) => {
+    if (e.key === THEME_KEY) applyThemeFromPref();
+  });
+
+  /* ---------- BACK BUTTON ---------- */
+  backBtn.addEventListener('click', () => {
+    if (history.length > 1) history.back();
+    else window.location.href = 'index.html';
+  });
+
+})();
+</script>
+</body>
+</html>
